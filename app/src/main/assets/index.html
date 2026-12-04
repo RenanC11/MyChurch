@@ -21,12 +21,9 @@ body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system
 .cd-box{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap}
 .cd-box.anim{transition:transform 1.15s cubic-bezier(.65,0,.25,1)}
 .cd-title{font-size:3rem;font-weight:500;color:var(--soft);margin-bottom:1rem;transition:opacity .5s}
-.cd-num{font-size:22rem;font-weight:200;line-height:.95;letter-spacing:-.03em;color:var(--text)}
+.cd-num{font-size:22rem;font-weight:700;line-height:.95;letter-spacing:-.02em;color:var(--text)}
 .cd-church{font-size:1.3rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-top:2rem;transition:opacity .5s}
 .cd.mini .cd-title, .cd.mini .cd-church{opacity:0}
-.cd.last .cd-num{color:var(--accent)}
-.cd.tick .cd-num{animation:cdpulse .5s ease}
-@keyframes cdpulse{0%{transform:scale(1.06)}100%{transform:scale(1)}}
 .cd-mini-label{position:absolute;font-size:.9rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;opacity:0;transition:opacity .5s;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .cd.mini .cd-mini-label{opacity:1;transition-delay:.9s}
 .cd-hide{visibility:hidden !important}
@@ -75,7 +72,7 @@ body.light.bg-fotos .card{border-color:rgba(0,0,0,.06)}
 #clock{justify-content:space-between}
 .church{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .greet{font-size:1.3rem;color:var(--soft)}
-.time{font-size:7rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+.time{font-size:8.2rem;font-weight:700;line-height:1;letter-spacing:-.02em}
 .time small{font-size:2.2rem;color:var(--muted);margin-left:.5rem;font-weight:300;letter-spacing:0}
 .date{font-size:1.6rem;font-weight:500;margin-top:.5rem}
 .hint{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
@@ -168,7 +165,7 @@ body.bg-fotos .dbox{background:rgba(0,0,0,.22)}
 #vRetrato{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 #vRetrato .r-top{position:absolute;left:3rem;right:3rem;top:2.4rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
 #vRetrato .r-church{font-size:1rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin-bottom:.5rem;opacity:.9}
-#vRetrato .r-time{font-size:7.2rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+#vRetrato .r-time{font-size:8.8rem;font-weight:700;line-height:1;letter-spacing:-.02em}
 #vRetrato .r-date{font-size:1.6rem;font-weight:500;margin-top:.4rem;opacity:.92}
 #vRetrato .r-bottom{position:absolute;left:3rem;right:3rem;bottom:2.6rem;display:flex;align-items:flex-end;gap:3rem}
 #vRetrato .r-av{flex:1;min-width:0;max-width:62%}
@@ -185,7 +182,7 @@ body.bg-fotos .dbox{background:rgba(0,0,0,.22)}
 #vMinimal .m-center{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);text-align:center}
 #vMinimal .m-church{font-size:1.1rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--accent);margin-bottom:.4rem}
 #vMinimal .m-greet{font-size:1.5rem;color:var(--muted)}
-#vMinimal .m-time{font-size:12.5rem;font-weight:200;line-height:1;letter-spacing:-.03em}
+#vMinimal .m-time{font-size:14rem;font-weight:700;line-height:1;letter-spacing:-.02em}
 #vMinimal .m-date{font-size:2rem;font-weight:400;color:var(--soft);margin-top:.4rem}
 #vMinimal .m-weather{display:inline-flex;margin-top:1.8rem}
 #vMinimal .m-bar{position:absolute;left:3rem;right:3rem;bottom:2.4rem;display:flex;gap:1rem;align-items:stretch}
@@ -229,9 +226,9 @@ body.lay-mapa #vMapa{display:block}
 .mk.dim{opacity:.45}
 .mp-top{position:absolute;left:4rem;right:4rem;top:3rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;z-index:2}
 .mp-church{font-size:1.05rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--accent)}
-.mp-clock{text-align:right}
-.mp-clock .t{font-size:3.2rem;font-weight:300;line-height:1}
-.mp-clock .d{font-size:1.1rem;color:var(--soft);margin-top:.3rem}
+.mp-clock{display:flex;align-items:baseline;gap:1.1rem;white-space:nowrap;margin-left:auto}
+.mp-clock .t{font-size:4.6rem;font-weight:700;line-height:1;letter-spacing:-.01em}
+.mp-clock .d{font-size:1.6rem;color:var(--soft);font-weight:500}
 .mp-title{position:absolute;left:4rem;bottom:4rem;z-index:2;opacity:0;transform:translateY(1rem);transition:opacity .9s,transform .9s}
 #vMapa.ov .mp-title{opacity:1;transform:none}
 .mp-title b{display:block;font-size:4rem;font-weight:600;line-height:1.1}
@@ -293,6 +290,8 @@ body.light .bd-card{background:#fff}
 .gear{position:fixed;right:1.6rem;bottom:1.6rem;z-index:6;display:none;align-items:center;gap:.6rem;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:2rem;padding:.7rem 1.2rem;font-size:1.05rem;cursor:pointer}
 .gear .ico{width:1.4rem;height:1.4rem}
 html.mouseui.mouse .gear{display:inline-flex}
+/* no programa do computador a apresentação fica limpa: quem controla é o painel */
+html.pc .gear, html.pc.mouseui.mouse .gear, html.pc .k-hint, html.pc #clock .hint{display:none !important}
 html.mouseui.nomouse, html.mouseui.nomouse *{cursor:none !important}
 .gear.fs{right:auto;left:1.6rem}
 html.pc .gear.fs{display:none !important}
@@ -560,7 +559,12 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
             <div class="row"><input id="churchInput" data-f placeholder="Ex.: Igreja Batista Central"><button data-f id="churchSave">Salvar</button></div>
           </div>
           <div class="group">
-            <label>Cidade</label>
+            <label>Onde fica a igreja no mapa</label>
+            <div class="cur" id="churchMapCur"></div>
+            <div class="note">É de onde sai a linha até cada missionário. Para mudar, use o celular ou o painel do computador (aba Igreja).</div>
+          </div>
+          <div class="group">
+            <label>Cidade (previsão do tempo)</label>
             <div class="cur" id="cityCur"></div>
             <div class="row"><input id="cityInput" data-f placeholder="Digite outra cidade"><button data-f id="citySearch">Buscar</button></div>
             <div class="list" id="cityList"></div>
@@ -928,6 +932,7 @@ function avisoSlideHtml(a, big){
     (meta ? '<div class="av-meta">' + meta + '</div>' : "") + '</div></div>';
 }
 function emptyHow(what){
+  if (IS_PC) return "Cadastre pelo <b>painel de controle</b> do MyChurch, na aba <b>" + what + "</b>.";
   var pi = phoneInfo();
   if (pi) return '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>' + what + '</b>.</div></div>';
   if (IS_WEB) return "Mova o mouse, clique em <b>Configurações</b> e depois em <b>Abrir o editor</b>.";
@@ -1113,9 +1118,8 @@ function cdTick(){
   if (txt !== CD.last){
     CD.last = txt; $("#cdNum").textContent = txt;
     $("#cdTitle").textContent = c.titulo || "O culto começa em"; $("#cdMini").textContent = c.titulo || "Começa em";
-    if (rest <= 10500 && rest > 0){ el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }
   }
-  el.classList.add("on"); el.classList.toggle("last", rest <= 10500);
+  el.classList.add("on");
   if (rest <= 0){ cdFinish(); return; }
   var want = rest <= 10500 || now - CD.shownAt < 6000 ? "full" : "mini";
   if (want !== CD.phase){
@@ -1296,7 +1300,9 @@ function mpBuild(){
   if (!M) return;
   mpWorld();
   var box = $("#mpMarks"), html = "";
-  MP.marks = {}; MP.home = S.city && isFinite(S.city.lat) ? mpProj(S.city.lat, S.city.lon) : null;
+  /* ponto da igreja: o local marcado em "Igreja"; sem ele, a cidade da previsão do tempo */
+  var IL = S.igrejaLocal && isFinite(parseFloat(S.igrejaLocal.lat)) ? S.igrejaLocal : null;
+  MP.marks = {}; MP.home = IL ? mpProj(IL.lat, IL.lon) : S.city && isFinite(S.city.lat) ? mpProj(S.city.lat, S.city.lon) : null;
   if (MP.home) html += '<div class="mk home" data-mk="home"><div class="dot"></div><div class="lb">' + esc(S.igreja || "Nossa igreja") + '</div></div>';
   S.missionarios.forEach(function(m){
     if (!hasGeo(m)) return;
@@ -1477,7 +1483,7 @@ function loadPhotos(){
     }
     bindAll(".js-phempty", function(el){ el.classList.toggle("hidden", PHOTOS.length > 0); });
     var pi = phoneInfo();
-    setAll(".js-phhow", pi ? '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>Fotos</b>.<br>Ou use uma pasta do Google Drive.</div></div>' : photoHelp());
+    setAll(".js-phhow", IS_PC ? "Envie fotos pelo <b>painel de controle</b>, na aba <b>Fotos</b>." : pi ? '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>Fotos</b>.<br>Ou use uma pasta do Google Drive.</div></div>' : photoHelp());
     renderPhotoInfo();
     if (changed && PHOTOS.length && photoIdx < 0) nextPhoto();
   });
@@ -1702,6 +1708,7 @@ function renderPanes(){
 
   /* Igreja e cidade */
   $("#churchCur").textContent = S.igreja || "Sem nome definido";
+  $("#churchMapCur").textContent = S.igrejaLocal && S.igrejaLocal.campo ? "📍 " + S.igrejaLocal.campo : "Usando a cidade da previsão do tempo (" + S.city.name + ")";
   $("#cityCur").textContent = S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "");
 
   /* Avisos */
@@ -1866,7 +1873,7 @@ function toast(msg){
   var t = $("#toast"); t.textContent = msg; pcText(t); t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 4000);
 }
-var REMOTE_KEYS = ["contagem", "mapAnim", "igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
+var REMOTE_KEYS = ["igrejaLocal", "contagem", "mapAnim", "igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
 window.painelRemote = function(json){
   var o; try { o = JSON.parse(json); } catch(e){ return; }
   var others = function(src){ return JSON.stringify(REMOTE_KEYS.filter(function(k){ return k !== "contagem"; }).map(function(k){ return src[k]; })); };
@@ -2074,7 +2081,9 @@ function checkUpdate(manual){
   var repo = window.PainelAndroid.updateRepo();
   if (manual) setUpdStatus("Procurando…");
   return fetchJSON("https://api.github.com/repos/" + repo + "/releases/latest").then(function(r){
-    var m = String(r.tag_name || "").match(/(\d+)\s*$/), n = m ? +m[1] : 0, cur = +window.PainelAndroid.versionCode() || 0;
+    /* v1.0.5 -> 10005, igual ao código da versão instalada */
+    var tg = String(r.tag_name || ""), mv = tg.match(/(\d+)\.(\d+)\.(\d+)/), m = tg.match(/(\d+)\s*$/);
+    var n = mv ? +mv[1] * 10000 + +mv[2] * 100 + +mv[3] : m ? +m[1] : 0, cur = +window.PainelAndroid.versionCode() || 0;
     var want = window.PainelAndroid.updateAsset ? new RegExp(window.PainelAndroid.updateAsset(), "i") : /\.apk$/i;
     var asset = (r.assets || []).filter(function(a){ return want.test(a.name); })[0];
     UPD = n > cur && asset ? { n: n, name: String(r.tag_name).replace(/^v/i, ""), url: asset.browser_download_url } : null;

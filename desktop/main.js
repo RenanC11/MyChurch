@@ -186,7 +186,8 @@ function identify(){
 }
 
 /* ---------- ponte com a tela de exibição (mesmos nomes do app Android) ---------- */
-function versionCode(){ const m = String(app.getVersion()).match(/(\d+)\s*$/); return m ? +m[1] : 0; }
+/* 1.0.5 -> 10005 (o mesmo cálculo do app da TV) */
+function versionCode(){ const p = String(app.getVersion()).split(".").map(n => parseInt(n, 10) || 0).concat([0, 0, 0]); return p[0] * 10000 + p[1] * 100 + p[2]; }
 const bridge = {
   listPhotos(){ const d = dir("photos"); return JSON.stringify(fs.readdirSync(d).filter(isImage).sort().map(n => pathToFileURL(path.join(d, n)).href)); },
   mediaBase(){ return pathToFileURL(dir("midia")).href + "/"; },

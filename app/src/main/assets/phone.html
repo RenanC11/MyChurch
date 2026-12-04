@@ -217,12 +217,7 @@ body.embed .status{margin-top:0}
           <div class="list" id="msQList"></div>
           <div class="hint">Pode ser uma cidade (Maputo), um estado (Pernambuco) ou só o país (Japão). <button type="button" class="linkbtn" id="msMapBtn">Não achou? Marcar no mapa</button></div>
         </div>
-        <div class="picker" id="msPicker" hidden>
-          <canvas id="pkCanvas"></canvas>
-          <div class="note" id="pkHint">Toque perto do lugar para aproximar. Depois toque no ponto exato.</div>
-          <div class="row" style="margin-top:.5rem"><input type="text" id="pkName" maxlength="60" placeholder="Nome que aparece na TV (ex.: Sertão do Ceará)"></div>
-          <div class="row" style="margin-top:.5rem;flex-wrap:wrap"><button type="button" id="pkBack">Ver o mundo todo</button><span style="flex:1"></span><button type="button" id="pkCancel">Cancelar</button><button type="button" class="primary" id="pkOk" disabled>Usar este lugar</button></div>
-        </div></div>
+        <div id="msPickerSlot"></div></div>
       <div class="field"><label for="msO">Missão ou agência (opcional)</label><input type="text" id="msO" maxlength="60" placeholder="Ex.: JMM, Missão Horizontes"></div>
       <div class="actions"><button class="danger" id="msDel" hidden>Apagar</button><span class="grow"></span><button id="msCancel">Cancelar</button><button class="primary" id="msSave">Salvar</button></div>
     </section>
@@ -344,6 +339,17 @@ body.embed .status{margin-top:0}
       <div class="row"><input type="text" id="church" maxlength="60" placeholder="Ex.: Igreja Batista Central"><button id="churchSave">Salvar</button></div>
     </section>
     <section class="card">
+      <h2>Onde fica a igreja no mapa</h2>
+      <div class="help">No layout Mapa, é daqui que sai a linha até cada missionário. Sem isso, usamos a cidade da previsão do tempo.</div>
+      <div class="geo" id="chGeo"></div>
+      <div id="chSearch">
+        <div class="row"><input type="text" id="chQ" maxlength="60" placeholder="Cidade, estado ou país" enterkeyhint="search"><button type="button" id="chQBtn">Buscar</button></div>
+        <div class="list" id="chQList"></div>
+        <div class="hint note">Pode ser a cidade, o bairro ou o estado. <button type="button" class="linkbtn" id="chMapBtn">Não achou? Marcar no mapa</button></div>
+      </div>
+      <div id="chPickerSlot"></div>
+    </section>
+    <section class="card">
       <h2>Cidade</h2>
       <div class="help">Usada na previsão do tempo.</div>
       <div class="cur" id="cityCur"></div>
@@ -359,6 +365,14 @@ body.embed .status{margin-top:0}
 </main>
 
 <div class="saved" id="saved"></div>
+
+<!-- "Marcar no mapa": um só, levado para o lugar onde foi aberto (missionário ou igreja) -->
+<div class="picker" id="placePicker" hidden>
+  <canvas id="pkCanvas"></canvas>
+  <div class="note" id="pkHint">Toque perto do lugar para aproximar. Depois toque no ponto exato.</div>
+  <div class="row" style="margin-top:.5rem"><input type="text" id="pkName" maxlength="60" placeholder="Nome que aparece na TV (ex.: Sertão do Ceará)"></div>
+  <div class="row" style="margin-top:.5rem;flex-wrap:wrap"><button type="button" id="pkBack">Ver o mundo todo</button><span style="flex:1"></span><button type="button" id="pkCancel">Cancelar</button><button type="button" class="primary" id="pkOk" disabled>Usar este lugar</button></div>
+</div>
 
 <script src="lugares.js"></script>
 <script>
@@ -601,6 +615,10 @@ function render(){
 
   /* igreja */
   if (document.activeElement !== $("#church")) $("#church").value = S.igreja || "";
+  if ($("#placePicker").hidden || plCur !== "ch"){
+    PLACE.ch.place = S.igrejaLocal && S.igrejaLocal.campo ? S.igrejaLocal : null;
+    if ($("#chQList").innerHTML === "" && !(document.activeElement === $("#chQ"))) showPlace("ch");
+  }
   $("#cityCur").textContent = S.city ? S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "") : "—";
   seg("#night", S.night !== false);
 
@@ -708,14 +726,18 @@ $("#avDel").onclick = function(){
 };
 
 /* ---------- formulário de missionário ---------- */
-var msImg = ImgSlot("#msImgPrev", "#msImgFile", "#msImgRm", 800, "foto"), msEditing = null, msPlace = null;
-function showPlace(){
-  var g = $("#msGeo");
-  g.classList.toggle("on", !!msPlace);
-  g.innerHTML = msPlace ? "<span>📍 " + esc(msPlace.campo) + (msPlace.lat != null ? "" : " (fora do mapa)") + '</span><button type="button" id="msGeoRm">Trocar</button>' : "";
-  $("#msSearch").hidden = !!msPlace; $("#msPicker").hidden = true;
-  if (msPlace) $("#msGeoRm").onclick = function(){ msPlace = null; showPlace(); $("#msQ").focus(); };
+var msImg = ImgSlot("#msImgPrev", "#msImgFile", "#msImgRm", 800, "foto"), msEditing = null;
+/* Lugar escolhido em cada formulário: ms = missionário, ch = igreja */
+var PLACE = { ms: { place: null }, ch: { place: null, keep: true } }, plCur = "ms";
+function showPlace(k){
+  k = k || "ms";
+  var P = PLACE[k], g = $("#" + k + "Geo"), pl = P.place;
+  g.classList.toggle("on", !!pl);
+  g.innerHTML = pl ? "<span>📍 " + esc(pl.campo) + (pl.lat != null ? "" : " (fora do mapa)") + '</span><button type="button" id="' + k + 'GeoRm">Trocar</button>' : "";
+  $("#" + k + "Search").hidden = !!pl; if (plCur === k) hidePicker();
+  if (pl) $("#" + k + "GeoRm").onclick = function(){ if (!P.keep) P.place = null; g.classList.remove("on"); $("#" + k + "Search").hidden = false; $("#" + k + "Q").focus(); };
 }
+function choosePlace(k, pl){ PLACE[k].place = pl; showPlace(k); if (PLACE[k].onPick) PLACE[k].onPick(pl); }
 function norm(t){ return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
 var TIPO = { pais: "País", estado: "Estado", cidade: "Cidade", regiao: "Região" };
 /* Lista embutida (países e estados do Brasil): funciona até sem internet */
@@ -749,8 +771,9 @@ function placesMeteo(q){
     return (d.results || []).map(function(r){ return { tipo: "cidade", nome: r.name, sub: [r.admin1, r.country].filter(Boolean).join(", "), campo: r.name + (r.country ? ", " + r.country : ""), lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), span: 0 }; });
   });
 }
-function searchPlace(){
-  var q = $("#msQ").value.trim(), box = $("#msQList"); if (!q) return;
+function searchPlace(k){
+  k = k || "ms";
+  var q = $("#" + k + "Q").value.trim(), box = $("#" + k + "QList"); if (!q) return;
   var off = placesOffline(q);
   box.innerHTML = '<div class="note">Buscando…</div>';
   placesOSM(q).catch(function(){ return placesMeteo(q); }).catch(function(){ return null; }).then(function(on){
@@ -762,13 +785,13 @@ function searchPlace(){
     }).join("") +
       (on === null ? '<div class="note">Sem internet agora: mostrando só países e estados.</div>' : "") +
       '<button type="button" class="item" data-pl="map"><span class="t"><b>Marcar no mapa</b><span>' + (list.length ? "Se não achou o lugar certo" : "Não encontrei “" + esc(q) + "”") + '</span></span></button>';
-    each("#msQList [data-pl]", function(b){
+    each("#" + k + "QList [data-pl]", function(b){
       b.onclick = function(){
         var v = b.getAttribute("data-pl");
-        if (v === "map"){ openPicker(q); return; }
+        if (v === "map"){ box.innerHTML = ""; openPicker(k, q); return; }
         var p = list[+v];
-        msPlace = { campo: p.campo, lat: p.lat, lon: p.lon, span: p.span || 0 };
-        box.innerHTML = ""; $("#msQ").value = ""; showPlace();
+        box.innerHTML = ""; $("#" + k + "Q").value = "";
+        choosePlace(k, { campo: p.campo, lat: p.lat, lon: p.lon, span: p.span || 0 });
       };
     });
   });
@@ -777,8 +800,11 @@ function searchPlace(){
 /* ---------- marcar no mapa ---------- */
 var PK = null;
 function loadScript(src){ return new Promise(function(res, rej){ if (window.MAPA) return res(); var sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
-function openPicker(name){
-  $("#msSearch").hidden = true; $("#msPicker").hidden = false; $("#pkName").value = name || ""; $("#pkOk").disabled = true;
+function hidePicker(){ $("#placePicker").hidden = true; }
+function openPicker(k, name){
+  plCur = k;
+  $("#" + k + "PickerSlot").appendChild($("#placePicker"));
+  $("#" + k + "Search").hidden = true; $("#placePicker").hidden = false; $("#pkName").value = name || ""; $("#pkOk").disabled = true; if (PK) PK.pt = null;
   $("#pkHint").textContent = "Carregando o mapa…";
   loadScript("mapa.js").then(function(){
     var M = window.MAPA;
@@ -822,16 +848,20 @@ $("#pkCanvas").onclick = function(e){
   }
 };
 $("#pkBack").onclick = function(){ if (PK){ PK.cam = [PK.M.W / 2, PK.M.H / 2, PK.M.W]; pkDraw(); $("#pkHint").textContent = "Toque perto do lugar para aproximar. Depois toque no ponto exato."; } };
-$("#pkCancel").onclick = function(){ $("#msPicker").hidden = true; $("#msSearch").hidden = false; };
+$("#pkCancel").onclick = function(){ hidePicker(); $("#" + plCur + "Search").hidden = false; };
 $("#pkOk").onclick = function(){
   if (!PK || !PK.pt) return;
   var nm = $("#pkName").value.trim(); if (!nm){ flash("Escreva o nome do lugar", true); $("#pkName").focus(); return; }
   var ll = pkLatLon(PK.pt), degW = PK.cam[2] / PK.M.W * 360;
-  msPlace = { campo: nm, lat: ll[0], lon: ll[1], span: +Math.max(0, degW / 4).toFixed(1) };
-  showPlace();
+  choosePlace(plCur, { campo: nm, lat: ll[0], lon: ll[1], span: +Math.max(0, degW / 4).toFixed(1) });
 };
-$("#msQBtn").onclick = searchPlace;
-$("#msQ").onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); searchPlace(); } };
+["ms", "ch"].forEach(function(k){
+  $("#" + k + "QBtn").onclick = function(){ searchPlace(k); };
+  $("#" + k + "Q").onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); searchPlace(k); } };
+  $("#" + k + "MapBtn").onclick = function(){ openPicker(k, $("#" + k + "Q").value.trim()); };
+});
+/* igreja: salva assim que escolhe */
+PLACE.ch.onPick = function(pl){ mutate(function(s){ s.igrejaLocal = { campo: pl.campo, lat: pl.lat, lon: pl.lon }; }, "Local da igreja: " + pl.campo); };
 function openMiss(id){
   closeAviso();
   var m = id ? S.missionarios.filter(function(x){ return x.id === id; })[0] : null;
@@ -839,8 +869,8 @@ function openMiss(id){
   $("#msFormTitle").textContent = m ? "Editar missionário" : "Novo missionário";
   $("#msN").value = m ? m.nome || "" : "";
   $("#msO").value = m ? m.org || "" : "";
-  msPlace = m && m.campo ? { campo: m.campo, lat: m.lat != null ? m.lat : null, lon: m.lon != null ? m.lon : null, span: m.span || 0 } : null;
-  $("#msQ").value = ""; $("#msQList").innerHTML = ""; showPlace();
+  PLACE.ms.place = m && m.campo ? { campo: m.campo, lat: m.lat != null ? m.lat : null, lon: m.lon != null ? m.lon : null, span: m.span || 0 } : null;
+  $("#msQ").value = ""; $("#msQList").innerHTML = ""; showPlace("ms");
   msImg.reset(m ? m.foto : null);
   $("#msDel").hidden = !m;
   $("#msForm").hidden = false; $("#msListCard").hidden = true;
@@ -853,10 +883,10 @@ $("#msSave").onclick = function(){
   var old = msEditing ? S.missionarios.filter(function(x){ return x.id === msEditing; })[0] : null;
   var m = Object.assign({}, old || {}, {
     id: msEditing || newId(), nome: $("#msN").value.trim(), org: $("#msO").value.trim(), foto: msImg.cur || "",
-    campo: msPlace ? msPlace.campo : "", lat: msPlace ? msPlace.lat : null, lon: msPlace ? msPlace.lon : null, span: msPlace && msPlace.span ? msPlace.span : null
+    campo: PLACE.ms.place ? PLACE.ms.place.campo : "", lat: PLACE.ms.place ? PLACE.ms.place.lat : null, lon: PLACE.ms.place ? PLACE.ms.place.lon : null, span: PLACE.ms.place && PLACE.ms.place.span ? PLACE.ms.place.span : null
   });
   if (!m.nome){ flash("Escreva o nome", true); $("#msN").focus(); return; }
-  if ($("#msQ").value.trim() && !msPlace){ flash("Toque em Buscar e escolha o lugar", true); $("#msQ").focus(); return; }
+  if ($("#msQ").value.trim() && !PLACE.ms.place){ flash("Toque em Buscar e escolha o lugar", true); $("#msQ").focus(); return; }
   Object.keys(m).forEach(function(k){ if (m[k] === "" || m[k] === null) delete m[k]; });
   var editing = msEditing;
   $("#msSave").disabled = true;

@@ -2,7 +2,12 @@ plugins {
     id 'com.android.application'
 }
 
-def buildNumber = (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
+// Número da versão: vem do arquivo VERSAO, na raiz do repositório (ex.: 1.0.5).
+// O código interno vira 1*10000 + 0*100 + 5 = 10005, sempre maior que o da versão anterior.
+def arqVersao = rootProject.file('VERSAO')
+def versao = arqVersao.exists() ? arqVersao.text.trim() : "1.0.${System.getenv('BUILD_NUMBER') ?: '1'}"
+def partes = versao.tokenize('.').collect { it.toInteger() } + [0, 0, 0]
+def codigoVersao = partes[0] * 10000 + partes[1] * 100 + partes[2]
 
 android {
     namespace 'br.mychurch.tv'
@@ -12,8 +17,8 @@ android {
         applicationId 'br.mychurch.tv'
         minSdk 22
         targetSdk 34
-        versionCode buildNumber
-        versionName "1.0.${buildNumber}"
+        versionCode codigoVersao
+        versionName versao
         // Repositório onde o GitHub publica o APK (o app usa isso para se atualizar sozinho)
         buildConfigField "String", "UPDATE_REPO", "\"${System.getenv('GITHUB_REPOSITORY') ?: 'RenanC11/MyChurch'}\""
     }
