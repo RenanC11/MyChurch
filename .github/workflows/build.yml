@@ -1,0 +1,47 @@
+name: Gerar APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compilar
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          ARQ=$(find . -name settings.gradle -not -path "./.git/*" | head -1)
+          if [ -z "$ARQ" ]; then
+            echo "::error::Não achei o settings.gradle no repositório. Envie também os arquivos settings.gradle, build.gradle e gradle.properties."
+            ls -R . | head -50
+            exit 1
+          fi
+          cd "$(dirname "$ARQ")"
+          echo "Projeto encontrado em: $(pwd)"
+          gradle assembleRelease --no-daemon --stacktrace
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/mychurch.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mychurch
+          path: mychurch.apk
+      - name: Publicar versão
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: MyChurch 1.0.${{ github.run_number }}
+          files: mychurch.apk
+          make_latest: true
