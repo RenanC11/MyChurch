@@ -273,6 +273,12 @@ public class MainActivity extends Activity implements PhoneServer.Backend {
             catch (Exception e) { return ""; }
         }
 
+        /** Fim da contagem regressiva: fecha a tela de apresentação (o app). */
+        @JavascriptInterface
+        public void closeApp() {
+            runOnUiThread(new Runnable() { @Override public void run() { finish(); } });
+        }
+
         @JavascriptInterface
         public String device() { return Build.MANUFACTURER + " " + Build.MODEL; }
 

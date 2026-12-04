@@ -76,6 +76,10 @@ button.t{border:0;padding:0;background:none;text-align:left;font-weight:400}
 .item .mv button{padding:.1rem .5rem;font-size:.8rem;line-height:1.2;border-radius:.4rem}
 .item .x{color:var(--muted);font-size:.85rem;white-space:nowrap}
 .item .x.add{color:#a8740d;font-weight:600}
+.linkbtn{border:0;background:none;padding:0;color:#a8740d;font-weight:600;text-decoration:underline;font-size:inherit}
+.picker{border:1px solid var(--line);border-radius:.8rem;padding:.6rem;background:#fff}
+.picker canvas{width:100%;display:block;border-radius:.5rem;background:#dfe6ee;touch-action:manipulation;cursor:crosshair}
+.tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:.05rem .4rem;border-radius:.3rem;background:#eef0f3;color:var(--muted);margin-right:.35rem;vertical-align:1px}
 .geo{display:none;align-items:center;gap:.5rem;padding:.6rem .75rem;border-radius:.7rem;background:var(--accent-bg);color:var(--accent-ink);font-weight:600;margin-bottom:.5rem}
 .geo.on{display:flex}
 .geo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -83,6 +87,9 @@ button.t{border:0;padding:0;background:none;text-align:left;font-weight:400}
 .mhead{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:.9rem 0 .1rem}
 .mhead:first-child{margin-top:.2rem}
 .item.today{border-color:var(--accent);background:var(--accent-bg)}
+.cdstat{font-size:1.15rem;font-weight:600;margin-top:.4rem}
+.cdstat.on{color:#1f8a52}
+.cdstat small{display:block;font-weight:400;font-size:.85rem;color:var(--muted)}
 .chips{display:flex;flex-wrap:wrap;gap:.45rem}
 .chip{border-radius:2rem;padding:.5rem .9rem;font-size:.92rem;display:inline-flex;align-items:center;gap:.45rem}
 .chip.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
@@ -124,9 +131,13 @@ button.t{border:0;padding:0;background:none;text-align:left;font-weight:400}
 .grid button{position:absolute;top:.3rem;right:.3rem;width:1.8rem;height:1.8rem;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:0;font-size:1rem;line-height:1}
 details summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-top:.8rem}
 details.more summary{margin:0 0 .7rem;font-weight:500}
-.saved{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:#14181f;color:#fff;padding:.7rem 1.2rem;border-radius:2rem;font-size:.92rem;font-weight:500;transition:transform .3s;z-index:5;white-space:nowrap}
+.saved{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(250%);background:#14181f;color:#fff;padding:.7rem 1.2rem;border-radius:2rem;font-size:.92rem;font-weight:500;transition:transform .3s;z-index:5;white-space:nowrap}
 .saved.show{transform:translateX(-50%) translateY(0)}
 .saved.err{background:var(--bad)}
+body.embed header{padding-top:.8rem}
+body.embed header h1, body.embed header p{display:none}
+body.embed .status{margin-top:0}
+@media (min-width:900px){ main{max-width:44rem} }
 .blocked{padding:2rem 1.2rem;text-align:center;color:var(--muted)}
 </style>
 </head>
@@ -140,6 +151,7 @@ details.more summary{margin:0 0 .7rem;font-weight:500}
   <button data-tab="avisos" class="on">Avisos</button>
   <button data-tab="miss">Missionários</button>
   <button data-tab="aniv">Aniversários</button>
+  <button data-tab="contagem">Contagem</button>
   <button data-tab="fotos">Fotos</button>
   <button data-tab="visual">Visual</button>
   <button data-tab="geral">Igreja</button>
@@ -198,11 +210,19 @@ details.more summary{margin:0 0 .7rem;font-weight:500}
           <div><button type="button" id="msImgRm" style="margin-top:.4rem;padding:.35rem .7rem;font-size:.85rem" hidden>Remover foto</button></div></div></div>
       </div>
       <div class="field"><label for="msN">Nome</label><input type="text" id="msN" maxlength="60" placeholder="Ex.: Pr. João e Maria Silva"></div>
-      <div class="field"><label for="msQ">Onde está (cidade do campo)</label>
+      <div class="field"><label for="msQ">Onde está</label>
         <div class="geo" id="msGeo"></div>
-        <div class="row"><input type="text" id="msQ" maxlength="60" placeholder="Ex.: Maputo" enterkeyhint="search"><button type="button" id="msQBtn">Buscar</button></div>
-        <div class="list" id="msQList"></div>
-        <div class="hint">Escolha na lista para o mapa dar zoom no lugar certo.</div></div>
+        <div id="msSearch">
+          <div class="row"><input type="text" id="msQ" maxlength="60" placeholder="Cidade, estado ou país" enterkeyhint="search"><button type="button" id="msQBtn">Buscar</button></div>
+          <div class="list" id="msQList"></div>
+          <div class="hint">Pode ser uma cidade (Maputo), um estado (Pernambuco) ou só o país (Japão). <button type="button" class="linkbtn" id="msMapBtn">Não achou? Marcar no mapa</button></div>
+        </div>
+        <div class="picker" id="msPicker" hidden>
+          <canvas id="pkCanvas"></canvas>
+          <div class="note" id="pkHint">Toque perto do lugar para aproximar. Depois toque no ponto exato.</div>
+          <div class="row" style="margin-top:.5rem"><input type="text" id="pkName" maxlength="60" placeholder="Nome que aparece na TV (ex.: Sertão do Ceará)"></div>
+          <div class="row" style="margin-top:.5rem;flex-wrap:wrap"><button type="button" id="pkBack">Ver o mundo todo</button><span style="flex:1"></span><button type="button" id="pkCancel">Cancelar</button><button type="button" class="primary" id="pkOk" disabled>Usar este lugar</button></div>
+        </div></div>
       <div class="field"><label for="msO">Missão ou agência (opcional)</label><input type="text" id="msO" maxlength="60" placeholder="Ex.: JMM, Missão Horizontes"></div>
       <div class="actions"><button class="danger" id="msDel" hidden>Apagar</button><span class="grow"></span><button id="msCancel">Cancelar</button><button class="primary" id="msSave">Salvar</button></div>
     </section>
@@ -242,6 +262,35 @@ details.more summary{margin:0 0 .7rem;font-weight:500}
       <h2>Mostrar na TV</h2>
       <div class="seg" id="anPer" style="margin-top:.6rem"><button data-v="mes">Do mês</button><button data-v="semana">Da semana</button></div>
       <div class="note">O slide mostra quem faz aniversário no mês (ou na semana) atual. Quem faz aniversário hoje aparece em destaque.</div>
+    </section>
+  </div>
+
+  <!-- ======================= Contagem regressiva ======================= -->
+  <div class="tab" data-tab="contagem">
+    <section class="card">
+      <h2>Contagem regressiva</h2>
+      <div class="help">Ao iniciar, a contagem ocupa a tela inteira, depois vai para o lugar do relógio. Faltando 10 segundos ela volta para a tela cheia.</div>
+      <div class="cdstat" id="cdStat"></div>
+      <div class="row" style="margin-top:.8rem"><button class="add" id="cdGo" style="flex:1">Iniciar contagem</button><button class="danger" id="cdStop">Parar</button></div>
+    </section>
+    <section class="card">
+      <h2>Contar</h2>
+      <div class="seg" id="cdModo" style="margin-top:.5rem"><button data-v="duracao">Um tempo definido</button><button data-v="horario">Até um horário</button></div>
+      <div id="cdDur" style="margin-top:1rem">
+        <div class="chips" id="cdMins"></div>
+        <div class="row" style="margin-top:.6rem;align-items:center"><span class="note" style="margin:0">Outro:</span><input type="number" inputmode="numeric" id="cdMinIn" min="1" max="600" placeholder="minutos" style="max-width:8rem"><button id="cdMinSave">Usar</button></div>
+      </div>
+      <div id="cdHor" style="margin-top:1rem">
+        <div class="field"><label for="cdHora">Horário</label><div class="row"><input type="time" id="cdHora"><button id="cdHoraSave">Salvar</button></div></div>
+        <div class="field"><label>Começar a mostrar</label><div class="chips" id="cdAntes"></div></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Texto acima da contagem</h2>
+      <div class="row" style="margin-top:.5rem"><input type="text" id="cdTxt" maxlength="50" placeholder="O culto começa em"><button id="cdTxtSave">Salvar</button></div>
+      <h2 style="margin-top:1.1rem">Quando chegar a zero</h2>
+      <div class="seg" id="cdFim" style="margin-top:.5rem"><button data-v="1">Fechar a tela</button><button data-v="0">Continuar os slides</button></div>
+      <div class="note">“Fechar a tela”: no computador a exibição some (o painel continua aberto); na TV o app fecha.</div>
     </section>
   </div>
 
@@ -311,7 +360,7 @@ details.more summary{margin:0 0 .7rem;font-weight:500}
 
 <div class="saved" id="saved"></div>
 
-<script src="navegador.js"></script>
+<script src="lugares.js"></script>
 <script>
 (function(){
 "use strict";
@@ -324,7 +373,8 @@ function api(path){ return path + (path.indexOf("?") < 0 ? "?" : "&") + "k=" + e
 var LOCAL = !K && !!(window.MCLocal && window.MCLocal.on);
 function mediaSrc(name){ return !name ? "" : LOCAL ? MCLocal.mediaUrl(name) : api("/media/" + encodeURIComponent(name)); }
 function photoSrc(name){ return LOCAL ? MCLocal.photoUrl(name) : api("/photo/" + encodeURIComponent(name)); }
-var ONL = LOCAL ? "Salvo neste navegador" : "Conectado à TV";
+var EMBED = /[?&]embed=1/.test(location.search);
+var ONL = LOCAL ? "Salvo neste navegador" : EMBED ? "Tudo o que você salvar aparece na tela de exibição na hora" : "Conectado à TV";
 
 var LAYOUTS = {
   mapa:    ["Mapa", "Mapa-múndi com zoom em cada missionário. Os avisos aparecem entre eles.", '<div class="pv pv-map"><i style="left:58%;top:40%"></i><i style="left:78%;top:30%"></i><b></b></div>'],
@@ -367,6 +417,7 @@ function normalize(s){
   s.aniversariantes = Array.isArray(s.aniversariantes) ? s.aniversariantes : [];
   s.aniversariantes.forEach(function(p){ if (!p.id) p.id = newId(); });
   if (s.anivPeriodo !== "semana") s.anivPeriodo = "mes";
+  s.contagem = Object.assign({ modo: "duracao", minutos: 10, horario: "19:00", antes: 0, titulo: "O culto começa em", fechar: true, ativa: false }, s.contagem || {});
   s.show = Object.assign({}, SHOW_DEF, s.show || {});
   if (!LAYOUTS[s.layout]) s.layout = "mapa";
   if (!THEMES[s.theme]) s.theme = "grafite";
@@ -490,6 +541,24 @@ function render(){
       }, "Ordem salva");
     };
   });
+
+  /* contagem */
+  var cd = S.contagem, rest = cd.ativa && cd.fim ? cd.fim - Date.now() : 0;
+  var hhmm = function(t){ var d = new Date(t); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+  $("#cdStat").className = "cdstat" + (cd.ativa ? " on" : "");
+  $("#cdStat").innerHTML = !cd.ativa ? "Parada<small>" + (cd.modo === "horario" ? "Vai contar até as " + esc(cd.horario) : "Vai contar " + cd.minutos + " minuto(s)") + "</small>"
+    : rest > 0 ? "Contando: termina às " + hhmm(cd.fim) + "<small>" + (Math.ceil(rest / 60000)) + " minuto(s) restante(s)</small>" : "Iniciando…";
+  $("#cdGo").textContent = cd.ativa ? "Reiniciar contagem" : "Iniciar contagem";
+  $("#cdStop").hidden = !cd.ativa;
+  each("#cdModo button", function(b){ b.className = b.getAttribute("data-v") === cd.modo ? "on" : ""; });
+  $("#cdDur").hidden = cd.modo !== "duracao"; $("#cdHor").hidden = cd.modo !== "horario";
+  $("#cdMins").innerHTML = [1, 3, 5, 10, 15, 20, 30, 45, 60].map(function(m){ return '<button class="chip' + (+cd.minutos === m ? " on" : "") + '" data-cdmin="' + m + '">' + m + " min</button>"; }).join("");
+  each("[data-cdmin]", function(b){ b.onclick = function(){ var v = +b.getAttribute("data-cdmin"); mutate(function(s){ s.contagem.minutos = v; }, v + " minutos"); }; });
+  if (document.activeElement !== $("#cdHora")) $("#cdHora").value = cd.horario;
+  $("#cdAntes").innerHTML = [[0, "Agora"], [5, "5 min antes"], [10, "10 min antes"], [15, "15 min antes"], [30, "30 min antes"], [60, "1 h antes"]].map(function(a){ return '<button class="chip' + (+cd.antes === a[0] ? " on" : "") + '" data-cdantes="' + a[0] + '">' + a[1] + "</button>"; }).join("");
+  each("[data-cdantes]", function(b){ b.onclick = function(){ var v = +b.getAttribute("data-cdantes"); mutate(function(s){ s.contagem.antes = v; }); }; });
+  if (document.activeElement !== $("#cdTxt")) $("#cdTxt").value = cd.titulo || "";
+  each("#cdFim button", function(b){ b.className = (b.getAttribute("data-v") === "1") === (cd.fechar !== false) ? "on" : ""; });
 
   /* aniversariantes */
   var MES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
@@ -644,25 +713,123 @@ function showPlace(){
   var g = $("#msGeo");
   g.classList.toggle("on", !!msPlace);
   g.innerHTML = msPlace ? "<span>📍 " + esc(msPlace.campo) + (msPlace.lat != null ? "" : " (fora do mapa)") + '</span><button type="button" id="msGeoRm">Trocar</button>' : "";
+  $("#msSearch").hidden = !!msPlace; $("#msPicker").hidden = true;
   if (msPlace) $("#msGeoRm").onclick = function(){ msPlace = null; showPlace(); $("#msQ").focus(); };
+}
+function norm(t){ return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim(); }
+var TIPO = { pais: "País", estado: "Estado", cidade: "Cidade", regiao: "Região" };
+/* Lista embutida (países e estados do Brasil): funciona até sem internet */
+function placesOffline(q){
+  var nq = norm(q); if (nq.length < 2 || !window.LUGARES) return [];
+  return window.LUGARES.map(function(l){ var n = norm(l.n); return { l: l, sc: n === nq ? 0 : n.indexOf(nq) === 0 ? 1 : n.indexOf(nq) >= 0 ? 2 : 9 }; })
+    .filter(function(x){ return x.sc < 9; }).sort(function(a, b){ return a.sc - b.sc; }).slice(0, 4)
+    .map(function(x){ var l = x.l; return { tipo: l.t, nome: l.n, sub: l.c || "", campo: l.t === "estado" ? l.n + ", " + l.c : l.n, lat: l.lat, lon: l.lon, span: l.s }; });
+}
+function timeoutFetch(url, ms){
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null, t = setTimeout(function(){ if (ctrl) ctrl.abort(); }, ms || 9000);
+  return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(r){ clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); }, function(e){ clearTimeout(t); throw e; });
+}
+function spanOf(bb, lat){ if (!bb) return 0; var s = +bb[0], n = +bb[1], w = +bb[2], e = +bb[3], dl = e - w; if (dl < 0) dl += 360; return Math.max(n - s, dl * Math.cos(lat * Math.PI / 180)); }
+/* OpenStreetMap: acha cidades, distritos, estados e países */
+function placesOSM(q){
+  return timeoutFetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=8&accept-language=pt-BR&q=" + encodeURIComponent(q)).then(function(list){
+    return (list || []).filter(function(r){ return r.lat && r.lon; }).map(function(r){
+      var a = r.address || {}, at = r.addresstype || r.type || "", lat = +r.lat, lon = +r.lon;
+      var tipo = at === "country" ? "pais" : /^(state|province|region)$/.test(at) ? "estado" : /^(city|town|village|municipality|hamlet|suburb|city_district|borough)$/.test(at) ? "cidade" : "regiao";
+      var nome = r.name || (r.display_name || "").split(",")[0], pais = a.country || "", est = a.state || a.region || a.province || "";
+      var sub = tipo === "pais" ? "" : tipo === "estado" ? pais : [est, pais].filter(Boolean).join(", ");
+      var campo = tipo === "pais" ? nome : tipo === "estado" ? nome + (pais ? ", " + pais : "") : nome + (pais === "Brasil" && est ? ", " + est : pais ? ", " + pais : "");
+      return { tipo: tipo, nome: nome, sub: sub, campo: campo, lat: +lat.toFixed(4), lon: +lon.toFixed(4), span: +spanOf(r.boundingbox, lat).toFixed(2) };
+    });
+  });
+}
+/* reserva: só cidades */
+function placesMeteo(q){
+  return timeoutFetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(d){
+    return (d.results || []).map(function(r){ return { tipo: "cidade", nome: r.name, sub: [r.admin1, r.country].filter(Boolean).join(", "), campo: r.name + (r.country ? ", " + r.country : ""), lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4), span: 0 }; });
+  });
 }
 function searchPlace(){
   var q = $("#msQ").value.trim(), box = $("#msQList"); if (!q) return;
+  var off = placesOffline(q);
   box.innerHTML = '<div class="note">Buscando…</div>';
-  fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
-    var list = d.results || [];
-    box.innerHTML = list.map(function(r, i){
-      return '<button type="button" class="item" data-pl="' + i + '"><span class="t"><b>' + esc(r.name) + '</b><span>' + esc([r.admin1, r.country].filter(Boolean).join(" · ")) + '</span></span><span class="x add">Escolher</span></button>';
-    }).join("") + '<button type="button" class="item" data-pl="-1"><span class="t"><b>Usar “' + esc(q) + '” sem mapa</b><span>' + (list.length ? "Se não achou o lugar certo" : "Não encontrei esse lugar") + '</span></span></button>';
+  placesOSM(q).catch(function(){ return placesMeteo(q); }).catch(function(){ return null; }).then(function(on){
+    var seen = {}, list = [];
+    off.concat(on || []).forEach(function(p){ var k = p.tipo + "|" + norm(p.nome) + "|" + Math.round(p.lat) + "|" + Math.round(p.lon); if (!seen[k]){ seen[k] = 1; list.push(p); } });
+    list = list.slice(0, 9);
+    box.innerHTML = list.map(function(p, i){
+      return '<button type="button" class="item" data-pl="' + i + '"><span class="t"><b><span class="tag">' + TIPO[p.tipo] + '</span>' + esc(p.nome) + '</b><span>' + esc(p.sub || " ") + '</span></span><span class="x add">Escolher</span></button>';
+    }).join("") +
+      (on === null ? '<div class="note">Sem internet agora: mostrando só países e estados.</div>' : "") +
+      '<button type="button" class="item" data-pl="map"><span class="t"><b>Marcar no mapa</b><span>' + (list.length ? "Se não achou o lugar certo" : "Não encontrei “" + esc(q) + "”") + '</span></span></button>';
     each("#msQList [data-pl]", function(b){
       b.onclick = function(){
-        var i = +b.getAttribute("data-pl"), r = list[i];
-        msPlace = r ? { campo: r.name + (r.country ? ", " + r.country : ""), lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4) } : { campo: q, lat: null, lon: null };
+        var v = b.getAttribute("data-pl");
+        if (v === "map"){ openPicker(q); return; }
+        var p = list[+v];
+        msPlace = { campo: p.campo, lat: p.lat, lon: p.lon, span: p.span || 0 };
         box.innerHTML = ""; $("#msQ").value = ""; showPlace();
       };
     });
-  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora. Confira a internet do celular.</div>'; });
+  });
 }
+
+/* ---------- marcar no mapa ---------- */
+var PK = null;
+function loadScript(src){ return new Promise(function(res, rej){ if (window.MAPA) return res(); var sc = document.createElement("script"); sc.src = src; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); }); }
+function openPicker(name){
+  $("#msSearch").hidden = true; $("#msPicker").hidden = false; $("#pkName").value = name || ""; $("#pkOk").disabled = true;
+  $("#pkHint").textContent = "Carregando o mapa…";
+  loadScript("mapa.js").then(function(){
+    var M = window.MAPA;
+    PK = { M: M, land: new Path2D(M.land), cam: [M.W / 2, M.H / 2, M.W], pt: null };
+    $("#pkHint").textContent = "Toque perto do lugar para aproximar. Depois toque no ponto exato.";
+    pkDraw();
+  }).catch(function(){ $("#pkHint").textContent = "Não consegui carregar o mapa."; });
+}
+function pkDraw(){
+  var cv = $("#pkCanvas"), r = window.devicePixelRatio || 1, w = cv.clientWidth, h = Math.round(w / 1.9);
+  cv.style.height = h + "px"; cv.width = Math.round(w * r); cv.height = Math.round(h * r);
+  var g = cv.getContext("2d"), M = PK.M, c = PK.cam, k = cv.width / c[2];
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = "#dfe6ee"; g.fillRect(0, 0, cv.width, cv.height);
+  g.setTransform(k, 0, 0, k, cv.width / 2 - c[0] * k, cv.height / 2 - c[1] * k);
+  g.fillStyle = "#b9c4d2"; g.fill(PK.land);
+  g.strokeStyle = "#fff"; g.lineWidth = 1 / k; g.stroke(PK.land);
+  if (PK.pt){
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    var x = cv.width / 2 + (PK.pt[0] - c[0]) * k, y = cv.height / 2 + (PK.pt[1] - c[1]) * k;
+    g.fillStyle = "#e0a12e"; g.strokeStyle = "#14181f"; g.lineWidth = 2 * r;
+    g.beginPath(); g.arc(x, y, 7 * r, 0, Math.PI * 2); g.fill(); g.stroke();
+  }
+}
+function pkLatLon(p){
+  var M = PK.M, lon = p[0] / M.W * 360 - 180, v = (M.Y0 - p[1]) / (1.25 * M.R), lat = (Math.atan(Math.exp(v)) - Math.PI / 4) / 0.4 * 180 / Math.PI;
+  return [+lat.toFixed(4), +lon.toFixed(4)];
+}
+$("#pkCanvas").onclick = function(e){
+  if (!PK) return;
+  var cv = this, rect = cv.getBoundingClientRect(), c = PK.cam, k = rect.width / c[2];
+  var mx = c[0] + (e.clientX - rect.left - rect.width / 2) / k, my = c[1] + (e.clientY - rect.top - rect.height / 2) / k;
+  if (c[2] > PK.M.W / 12){ PK.cam = [mx, my, c[2] / 3.5]; pkDraw(); $("#pkHint").textContent = c[2] / 3.5 > PK.M.W / 12 ? "Toque de novo para aproximar mais." : "Agora toque no ponto exato."; return; }
+  PK.pt = [mx, my]; pkDraw(); $("#pkOk").disabled = false;
+  $("#pkHint").textContent = "Ponto marcado. Confira o nome e toque em “Usar este lugar”.";
+  if (!$("#pkName").value.trim()){
+    var ll = pkLatLon(PK.pt);
+    timeoutFetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=8&accept-language=pt-BR&lat=" + ll[0] + "&lon=" + ll[1], 7000).then(function(r){
+      var a = (r && r.address) || {}, n = a.city || a.town || a.village || a.municipality || a.county || a.state || "";
+      if (!$("#pkName").value.trim() && (n || a.country)) $("#pkName").value = [n, a.country].filter(Boolean).join(", ");
+    }).catch(function(){});
+  }
+};
+$("#pkBack").onclick = function(){ if (PK){ PK.cam = [PK.M.W / 2, PK.M.H / 2, PK.M.W]; pkDraw(); $("#pkHint").textContent = "Toque perto do lugar para aproximar. Depois toque no ponto exato."; } };
+$("#pkCancel").onclick = function(){ $("#msPicker").hidden = true; $("#msSearch").hidden = false; };
+$("#pkOk").onclick = function(){
+  if (!PK || !PK.pt) return;
+  var nm = $("#pkName").value.trim(); if (!nm){ flash("Escreva o nome do lugar", true); $("#pkName").focus(); return; }
+  var ll = pkLatLon(PK.pt), degW = PK.cam[2] / PK.M.W * 360;
+  msPlace = { campo: nm, lat: ll[0], lon: ll[1], span: +Math.max(0, degW / 4).toFixed(1) };
+  showPlace();
+};
 $("#msQBtn").onclick = searchPlace;
 $("#msQ").onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); searchPlace(); } };
 function openMiss(id){
@@ -672,7 +839,7 @@ function openMiss(id){
   $("#msFormTitle").textContent = m ? "Editar missionário" : "Novo missionário";
   $("#msN").value = m ? m.nome || "" : "";
   $("#msO").value = m ? m.org || "" : "";
-  msPlace = m && m.campo ? { campo: m.campo, lat: m.lat != null ? m.lat : null, lon: m.lon != null ? m.lon : null } : null;
+  msPlace = m && m.campo ? { campo: m.campo, lat: m.lat != null ? m.lat : null, lon: m.lon != null ? m.lon : null, span: m.span || 0 } : null;
   $("#msQ").value = ""; $("#msQList").innerHTML = ""; showPlace();
   msImg.reset(m ? m.foto : null);
   $("#msDel").hidden = !m;
@@ -686,7 +853,7 @@ $("#msSave").onclick = function(){
   var old = msEditing ? S.missionarios.filter(function(x){ return x.id === msEditing; })[0] : null;
   var m = Object.assign({}, old || {}, {
     id: msEditing || newId(), nome: $("#msN").value.trim(), org: $("#msO").value.trim(), foto: msImg.cur || "",
-    campo: msPlace ? msPlace.campo : "", lat: msPlace ? msPlace.lat : null, lon: msPlace ? msPlace.lon : null
+    campo: msPlace ? msPlace.campo : "", lat: msPlace ? msPlace.lat : null, lon: msPlace ? msPlace.lon : null, span: msPlace && msPlace.span ? msPlace.span : null
   });
   if (!m.nome){ flash("Escreva o nome", true); $("#msN").focus(); return; }
   if ($("#msQ").value.trim() && !msPlace){ flash("Toque em Buscar e escolha o lugar", true); $("#msQ").focus(); return; }
@@ -765,6 +932,21 @@ $("#anBulkSave").onclick = function(){
 };
 each("#anPer button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v"); mutate(function(s){ s.anivPeriodo = v; }, v === "semana" ? "Aniversariantes da semana" : "Aniversariantes do mês"); }; });
 
+/* ---------- contagem regressiva ---------- */
+$("#cdGo").onclick = function(){
+  mutate(function(s){ s.contagem.ativa = true; s.contagem.pedido = newId(); }, "Contagem iniciada na tela ✓").then(function(){
+    setTimeout(function(){ req("GET", "/api/settings").then(function(x){ S = normalize(x); render(); }).catch(function(){}); }, 1500);
+  });
+};
+$("#cdStop").onclick = function(){ mutate(function(s){ s.contagem.ativa = false; }, "Contagem parada"); };
+each("#cdModo button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v"); mutate(function(s){ s.contagem.modo = v; }); }; });
+each("#cdFim button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v") === "1"; mutate(function(s){ s.contagem.fechar = v; }); }; });
+$("#cdMinSave").onclick = function(){ var v = Math.round(+$("#cdMinIn").value); if (!(v >= 1 && v <= 600)){ flash("Escolha de 1 a 600 minutos", true); return; } $("#cdMinIn").value = ""; mutate(function(s){ s.contagem.minutos = v; }, v + " minutos"); };
+$("#cdHoraSave").onclick = function(){ var v = $("#cdHora").value; if (!/^\d{2}:\d{2}$/.test(v)){ flash("Escolha um horário", true); return; } $("#cdHora").blur(); mutate(function(s){ s.contagem.horario = v; }, "Horário: " + v); };
+$("#cdTxtSave").onclick = function(){ var v = $("#cdTxt").value.trim() || "O culto começa em"; $("#cdTxt").blur(); mutate(function(s){ s.contagem.titulo = v; }, "Texto salvo"); };
+/* atualiza o tempo restante enquanto a aba estiver aberta */
+setInterval(function(){ if (S && S.contagem && S.contagem.ativa && $('main .tab.on[data-tab="contagem"]')) render(); }, 15000);
+
 /* ---------- cidade ---------- */
 function searchCity(){
   var q = $("#cityQ").value.trim(), box = $("#cityList"); if (!q) return;
@@ -836,6 +1018,7 @@ $("#driveSave").onclick = function(){
 $("#driveKeySave").onclick = function(){ var v = $("#driveKey").value.trim(); $("#driveKey").value = ""; mutate(function(s){ s.driveKey = v; }, "Chave salva"); };
 bindSeg("#night", "night");
 
+if (/[?&]embed=1/.test(location.search)) document.body.classList.add("embed");
 if (!K && !LOCAL){ fail({ code: 403 }); return; }
 if (LOCAL){
   document.title = "MyChurch · Editar";

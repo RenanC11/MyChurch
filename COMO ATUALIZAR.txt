@@ -1,0 +1,38 @@
+MyChurch - pacote completo
+==========================
+
+Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
+
+  app/        app da TV (Android) e as telas usadas também no computador
+  desktop/    programa do Windows (painel de controle + exibição)
+  .github/    instruções para o GitHub gerar o APK e o instalador
+  settings.gradle, build.gradle, gradle.properties   configuração do app da TV
+
+O que mudou nesta versão
+------------------------
+- Contagem regressiva (aba "Contagem" no celular/painel e "Contagem regressiva"
+  nas configurações da TV): até um horário ou por um tempo definido.
+- Busca de lugares dos missionários: cidade, estado ou país, e "Marcar no mapa".
+- Programa do computador: painel de controle para escolher o monitor e editar tudo.
+- A versão web foi removida (só app da TV e programa do Windows).
+
+Como atualizar
+--------------
+1. Descompacte o zip. Vai aparecer esta pasta "MyChurch".
+2. No GitHub, abra o repositório e clique em  Add file > Upload files.
+3. Abra a pasta "MyChurch", selecione tudo o que está dentro dela (Ctrl+A)
+   e arraste para a página do GitHub.
+4. Espere a lista de arquivos carregar e clique em  Commit changes.
+5. Pronto. Em uns 8 minutos o GitHub publica a versão nova com:
+     mychurch.apk         -> TV
+     MyChurch-Setup.exe   -> computador
+   A TV e o computador avisam sozinhos e se atualizam.
+
+Se o GitHub não aceitar a pasta ".github" no arrastar, abra o arquivo
+.github/workflows/build.yml no site, clique no lápis, cole o conteúdo do
+arquivo de mesmo nome desta pasta e clique em Commit changes.
+
+Links
+-----
+APK da TV:        https://github.com/RenanC11/mychurch/releases/latest/download/mychurch.apk
+Instalador (PC):  https://github.com/RenanC11/mychurch/releases/latest/download/MyChurch-Setup.exe

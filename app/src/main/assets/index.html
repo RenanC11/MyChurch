@@ -13,6 +13,26 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:calc(100vh / 54)}
 body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+/* Contagem regressiva */
+.cd{position:fixed;inset:0;z-index:8;pointer-events:none;display:none}
+.cd.on{display:block}
+.cd-bg{position:absolute;inset:0;background:var(--cdbg, var(--bg));opacity:0;transition:opacity .9s ease}
+.cd.full .cd-bg{opacity:1}
+.cd-box{position:absolute;left:0;top:0;transform-origin:0 0;display:flex;flex-direction:column;align-items:center;text-align:center;white-space:nowrap}
+.cd-box.anim{transition:transform 1.15s cubic-bezier(.65,0,.25,1)}
+.cd-title{font-size:3rem;font-weight:500;color:var(--soft);margin-bottom:1rem;transition:opacity .5s}
+.cd-num{font-size:22rem;font-weight:200;line-height:.95;letter-spacing:-.03em;color:var(--text)}
+.cd-church{font-size:1.3rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-top:2rem;transition:opacity .5s}
+.cd.mini .cd-title, .cd.mini .cd-church{opacity:0}
+.cd.last .cd-num{color:var(--accent)}
+.cd.tick .cd-num{animation:cdpulse .5s ease}
+@keyframes cdpulse{0%{transform:scale(1.06)}100%{transform:scale(1)}}
+.cd-mini-label{position:absolute;font-size:.9rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;opacity:0;transition:opacity .5s;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.cd.mini .cd-mini-label{opacity:1;transition-delay:.9s}
+.cd-hide{visibility:hidden !important}
+/* com a contagem pequena no lugar do relógio, o texto dela ocupa o lugar do nome/saudação */
+body.cd-mini #clock .church, body.cd-mini #clock .greet, body.cd-mini .r-church, body.cd-mini .m-church, body.cd-mini .m-greet{visibility:hidden}
+.cd-big{font-size:2.4rem !important;font-weight:500;margin:.4rem 0 1rem}
 #nightVeil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 3s}
 body.night #nightVeil{opacity:.45}
 .num{font-variant-numeric:tabular-nums}
@@ -482,6 +502,7 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
   <div class="mp-empty hidden" id="mpEmpty"></div>
 </main>
 
+<div class="cd" id="cd"><div class="cd-bg"></div><div class="cd-box" id="cdBox"><div class="cd-title" id="cdTitle"></div><div class="cd-num num" id="cdNum">0:00</div><div class="cd-church js-church"></div></div><div class="cd-mini-label" id="cdMini"></div></div>
 <div id="nightVeil"></div>
 <div class="k-hint" id="kHint"><kbd>OK</kbd> configurações</div>
 <button class="gear fs" id="fsBtn" title="Tela cheia"><svg viewBox="0 0 24 24" class="ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
@@ -570,6 +591,21 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
           <div class="list mine" id="tvMiss"></div>
         </section>
 
+        <section class="pane" data-pane="contagem">
+          <h3>Contagem regressiva</h3>
+          <div class="desc">Ao iniciar, a contagem ocupa a tela inteira, depois vai para o lugar do relógio. Faltando 10 segundos ela volta para a tela cheia.</div>
+          <div class="cur cd-big num" id="cdStatus"></div>
+          <div class="chips"><button data-f class="on" id="cdGo">Iniciar contagem</button><button data-f id="cdStopBtn">Parar contagem</button></div>
+          <div class="group" style="margin-top:1.2rem"><label>Contar</label><div class="chips"><button data-f data-cdmodo="duracao">Um tempo definido</button><button data-f data-cdmodo="horario">Até um horário</button></div></div>
+          <div class="group" id="cdGrpDur"><label>Tempo</label><div class="chips" id="cdMins"></div></div>
+          <div class="group" id="cdGrpHor"><label>Horário</label>
+            <div class="chips"><button data-f data-cdh="-60">− 1 h</button><button data-f data-cdh="-5">− 5 min</button><span class="cur num" id="cdHora" style="margin:0 1rem;font-size:2rem"></span><button data-f data-cdh="5">+ 5 min</button><button data-f data-cdh="60">+ 1 h</button></div>
+            <label style="margin-top:1.2rem">Começar a mostrar</label><div class="chips" id="cdAntes"></div>
+          </div>
+          <div class="group"><label>Texto acima da contagem</label><div class="row"><input id="cdTxt" data-f placeholder="O culto começa em"><button data-f id="cdTxtSave">Salvar</button></div></div>
+          <div class="group"><label>Quando chegar a zero</label><div class="chips"><button data-f data-cdfim="1">Fechar a tela de apresentação</button><button data-f data-cdfim="0">Continuar mostrando os slides</button></div></div>
+        </section>
+
         <section class="pane" data-pane="aniv">
           <h3>Aniversariantes</h3>
           <div class="desc">Cadastre pelo celular, um por um ou vários de uma vez (aba Aniversários). Aqui você escolhe o período e pode remover.</div>
@@ -621,8 +657,8 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
           <h3>Tela</h3>
           <div class="group pc-only" id="pcGroup">
             <label>Programa no computador</label>
-            <div class="chips"><button data-f id="pcAuto">Abrir junto com o Windows</button><button data-f id="pcDisplay">Mudar para o outro monitor</button><button data-f id="pcQuit">Fechar o MyChurch</button></div>
-            <div class="note" style="margin-top:.6rem">Atalhos: <kbd>F11</kbd> tela cheia · <kbd>F9</kbd> outro monitor · <kbd>Ctrl</kbd>+<kbd>Q</kbd> fechar.</div>
+            <div class="chips"><button data-f id="pcPanel" class="on">Abrir o painel de controle</button><button data-f id="pcAuto">Abrir junto com o Windows</button><button data-f id="pcDisplay">Mudar para o outro monitor</button><button data-f id="pcQuit">Fechar o MyChurch</button></div>
+            <div class="note" style="margin-top:.6rem">No painel de controle você escolhe o monitor e edita avisos, missionários e aniversariantes. Atalhos: <kbd>F10</kbd> painel · <kbd>F11</kbd> tela cheia · <kbd>F9</kbd> outro monitor · <kbd>Ctrl</kbd>+<kbd>Q</kbd> fechar.</div>
           </div>
           <div class="group">
             <label>Animação do mapa</label>
@@ -646,7 +682,6 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 </div>
 
 <script src="qrcode.js"></script>
-<script src="navegador.js"></script>
 <script src="config.js"></script>
 <script src="mapa.js"></script>
 <script src="fotos/lista.js"></script>
@@ -682,6 +717,7 @@ var DEFAULTS = {
   igreja: "",
   city: { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 },
   avisos: [], missionarios: [], aniversariantes: [], anivPeriodo: "mes", tempo: 12,
+  contagem: { modo: "duracao", minutos: 10, horario: "19:00", antes: 0, titulo: "O culto começa em", fechar: true, ativa: false },
   night: true, onboarded: false,
   layout: "mapa", theme: "grafite", accent: "ambar", bg: "solido",
   show: { clock: true, weather: true, agenda: true, avisos: true, miss: true, aniv: true, photos: true }
@@ -693,6 +729,11 @@ var S = Object.assign({}, DEFAULTS, store.get("igreja.settings", {}));
 if (!S.driveFolder && CFG.driveFolder) S.driveFolder = CFG.driveFolder;
 if (!S.driveKey && CFG.driveKey) S.driveKey = CFG.driveKey;
 function cleanData(){
+  var cd = Object.assign({}, DEFAULTS.contagem, S.contagem || {});
+  if (cd.modo !== "horario") cd.modo = "duracao";
+  if (!(+cd.minutos > 0)) cd.minutos = 10;
+  if (!/^\d{1,2}:\d{2}$/.test(cd.horario || "")) cd.horario = "19:00";
+  S.contagem = cd;
   if (!Array.isArray(S.avisos)) S.avisos = [];
   if (!Array.isArray(S.missionarios)) S.missionarios = [];
   if (!Array.isArray(S.aniversariantes)) S.aniversariantes = [];
@@ -992,6 +1033,116 @@ function stepMiss(dir, manual){
 function renderContent(){ renderAvisos(); renderAgenda(); renderMiss(); }
 
 
+/* ---------- Contagem regressiva ---------- */
+var CD = { timer: null, phase: "", shownAt: 0, ending: false, target: null, last: "", animUntil: 0 };
+function cdFmt(ms){
+  var s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+  return h ? h + ":" + pad(m) + ":" + pad(x) : m + ":" + pad(x);
+}
+/* Quando a contagem é iniciada (pela TV, celular ou painel), a própria tela calcula o fim pelo relógio dela */
+function cdComputeEnd(c){
+  var now = new Date();
+  if (c.modo === "horario"){
+    var hm = c.horario.split(":"), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +hm[0], +hm[1], 0);
+    if (d.getTime() <= now.getTime() + 1000) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+  return now.getTime() + c.minutos * 60000;
+}
+function cdSync(){
+  var c = S.contagem;
+  if (c.ativa && c.pedido && c.pedido !== c.pedidoVisto){
+    c.fim = cdComputeEnd(c); c.pedidoVisto = c.pedido; CD.shownAt = 0; saveSettings();
+    if (IS_PC && window.PainelAndroid.showMe) window.PainelAndroid.showMe();
+  }
+  if (c.ativa && !c.fim){ c.fim = cdComputeEnd(c); saveSettings(); }
+  if (!c.ativa){ cdHide(); return; }
+  if (!CD.timer){ CD.timer = setInterval(cdTick, 250); }
+  cdTick();
+}
+function cdStartLocal(){ S.contagem.ativa = true; S.contagem.pedido = newId(); saveSettings(); cdSync(); }
+function cdStopLocal(){ S.contagem.ativa = false; saveSettings(); cdSync(); }
+function cdHide(){
+  clearInterval(CD.timer); CD.timer = null; CD.phase = ""; CD.ending = false; CD.shownAt = 0;
+  $("#cd").className = "cd"; document.body.classList.remove("cd-mini");
+  if (CD.target){ CD.target.classList.remove("cd-hide"); CD.target = null; }
+}
+/* onde fica o relógio no layout atual (a contagem pequena vai para lá) */
+function cdClockRect(){
+  var r = document.documentElement.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  var el = [].filter.call(document.querySelectorAll(".view .js-time"), function(e){ return e.offsetParent && e.getBoundingClientRect().width > 0; })[0];
+  if (CD.target && CD.target !== el) CD.target.classList.remove("cd-hide");
+  CD.target = el || null;
+  if (!el) return { left: r.width - 14 * rem, right: r.width - 3 * rem, top: 2.6 * rem, height: 3.2 * rem, align: "right" };
+  var b = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize), cx = b.left + b.width / 2;
+  var ta = getComputedStyle(el).textAlign, align = ta === "center" || Math.abs(cx - r.width / 2) < r.width * .04 ? "center" : cx > r.width / 2 ? "right" : "left";
+  if (align === "center"){ var rg = document.createRange(); rg.selectNodeContents(el); var tb = rg.getBoundingClientRect(); cx = tb.left + tb.width / 2; }
+  /* altura dos números (sem o espaço extra da linha) */
+  return { left: b.left, right: b.right, center: cx, top: b.top + (b.height - fs) / 2, height: fs, align: align };
+}
+function cdPlace(phase, animate){
+  var box = $("#cdBox"), num = $("#cdNum"), vw = innerWidth, vh = innerHeight;
+  box.classList.toggle("anim", !!animate);
+  var bw = box.offsetWidth, bh = box.offsetHeight;
+  if (phase === "full"){
+    box.style.transform = "translate(" + ((vw - bw) / 2) + "px," + ((vh - bh) / 2) + "px) scale(1)";
+    return;
+  }
+  var t = cdClockRect(), nH = parseFloat(getComputedStyle(num).fontSize), sc = t.height / nH;
+  var nl = num.offsetLeft, nt = num.offsetTop, nw = num.offsetWidth;
+  var x = t.align === "right" ? t.right - (nl + nw) * sc : t.align === "center" ? t.center - (nl + nw / 2) * sc : t.left - nl * sc, y = t.top - nt * sc - nH * sc * 0.02;
+  box.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+  var ml = $("#cdMini"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  ml.style.top = Math.max(4, t.top - 1.6 * rem) + "px";
+  ml.style.transform = "";
+  if (t.align === "right"){ ml.style.left = "auto"; ml.style.right = (vw - t.right) + "px"; }
+  else if (t.align === "center"){ ml.style.right = "auto"; ml.style.left = t.center + "px"; ml.style.transform = "translateX(-50%)"; }
+  else { ml.style.right = "auto"; ml.style.left = t.left + "px"; }
+}
+function cdTick(){
+  var c = S.contagem, el = $("#cd");
+  if (!c.ativa || !c.fim){ cdHide(); return; }
+  var now = Date.now(), rest = c.fim - now, from = c.modo === "horario" && c.antes > 0 ? c.fim - c.antes * 60000 : 0;
+  if (now < from){
+    /* "começar a mostrar X min antes": ainda não é hora de aparecer */
+    if (CD.phase){ el.className = "cd"; document.body.classList.remove("cd-mini"); if (CD.target) CD.target.classList.remove("cd-hide"); CD.phase = ""; }
+    CD.shownAt = 0; return;
+  }
+  if (!CD.shownAt) CD.shownAt = now;
+  var txt = cdFmt(rest);
+  if (txt !== CD.last){
+    CD.last = txt; $("#cdNum").textContent = txt;
+    $("#cdTitle").textContent = c.titulo || "O culto começa em"; $("#cdMini").textContent = c.titulo || "Começa em";
+    if (rest <= 10500 && rest > 0){ el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick"); }
+  }
+  el.classList.add("on"); el.classList.toggle("last", rest <= 10500);
+  if (rest <= 0){ cdFinish(); return; }
+  var want = rest <= 10500 || now - CD.shownAt < 6000 ? "full" : "mini";
+  if (want !== CD.phase){
+    var first = !CD.phase;
+    el.classList.toggle("full", want === "full"); el.classList.toggle("mini", want === "mini");
+    document.body.classList.toggle("cd-mini", want === "mini");
+    if (want === "mini"){ cdPlace("mini", !first); setTimeout(function(){ if (CD.phase === "mini" && CD.target) CD.target.classList.add("cd-hide"); }, first ? 0 : 1000); }
+    else { if (CD.target) CD.target.classList.remove("cd-hide"); cdPlace("full", !first); }
+    CD.phase = want; CD.animUntil = first ? 0 : now + 1250;
+  } else if (now > (CD.animUntil || 0)) cdPlace(CD.phase, false);
+}
+function cdFinish(){
+  if (CD.ending) return; CD.ending = true;
+  var c = S.contagem; $("#cdNum").textContent = "0:00";
+  clearInterval(CD.timer); CD.timer = null;
+  setTimeout(function(){
+    c.ativa = false; saveSettings();
+    var close = c.fechar !== false;
+    cdHide();
+    if (!close) return;
+    /* fecha a tela de apresentação: no computador esconde a exibição; na TV fecha o app */
+    if (window.PainelAndroid && window.PainelAndroid.closeShow) window.PainelAndroid.closeShow();
+    else if (window.PainelAndroid && window.PainelAndroid.closeApp) window.PainelAndroid.closeApp();
+  }, 1600);
+}
+window.addEventListener("resize", function(){ if (CD.phase) cdPlace(CD.phase, false); });
+
 /* ---------- Aniversariantes ---------- */
 var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 function bdDate(p, year){ var x = /^(\d{1,2})\/(\d{1,2})$/.exec(p.dia || ""); return x ? new Date(year, +x[2] - 1, +x[1]) : null; }
@@ -1052,7 +1203,12 @@ function mpSize(){ if (!MPZ || !MPZ.w){ var v = $("#vMapa"); MPZ = { w: v.client
 window.addEventListener("resize", function(){ MPZ = null; });
 /* Câmera = [x, y, largura visível], em unidades do mapa (como o zoom do d3) */
 function worldCam(){ var z = mpSize(), k = Math.min(z.w / M.W, z.h / M.H) * 1.02; return [M.W / 2, M.H / 2 + 40, z.w / k]; }
-function targetCam(p){ var z = mpSize(), k0 = Math.min(z.w / M.W, z.h / M.H), w = z.w / (k0 * 4.6); return [p[0] - w * 0.16, p[1], w]; }
+/* Zoom conforme o tamanho do lugar: cidade aproxima bastante; estado e país mostram a região inteira */
+function targetCam(p, span){
+  var z = mpSize(), k0 = Math.min(z.w / M.W, z.h / M.H), wCity = z.w / (k0 * 4.6), wMax = z.w / (k0 * 1.4), w = wCity;
+  if (span > 0) w = Math.max(wCity, Math.min(wMax, span / 360 * M.W * 2.4));
+  return [p[0] - w * 0.16, p[1], w];
+}
 function mpCanvasSize(cv){
   var z = mpSize(), r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(z.w * r), h = Math.round(z.h * r);
   if (w * h > 2073600){ var f = Math.sqrt(2073600 / (w * h)); w = Math.round(w * f); h = Math.round(h * f); }
@@ -1223,7 +1379,7 @@ function mpShow(step){
     '<div class="mc-name">' + esc(m.nome) + '</div>' +
     (m.campo ? '<div class="mc-place">' + ICO.pin + esc(m.campo) + '</div>' : "") +
     (m.org ? '<div class="mc-org">' + esc(m.org) + '</div>' : "");
-  mpFly(geo ? targetCam(p) : worldCam(), p, function(){
+  mpFly(geo ? targetCam(p, +m.span || 0) : worldCam(), p, function(){
     mpMarkOn(geo ? m.id : null); card.classList.add("show");
     MP.timer = setTimeout(function(){ mpNext(1); }, hold);
   });
@@ -1421,6 +1577,7 @@ function applyLook(){
   b.classList.toggle("light", !!th.light);
   st.setProperty("--mland", th.light ? "#cfd6df" : hexMix(th.v.soft, th.v.line, .1));
   st.setProperty("--mborder", th.v.bg);
+  st.setProperty("--cdbg", "radial-gradient(90% 80% at 50% 45%, " + hexMix(ac.c, th.v.bg, th.light ? .12 : .16) + " 0%, " + th.v.bg + " 70%)");
   var bg = $("#bg");
   if (S.layout !== "retrato" && S.bg === "gradiente"){
     bg.style.background = "radial-gradient(120% 90% at 12% 8%, " + hexMix(ac.c, th.v.bg, th.light ? .16 : .2) + " 0%, " + th.v.bg + " 55%), " +
@@ -1474,12 +1631,12 @@ function renderAgendaMini(){
   setAll(".js-agmini", '<div class="mini">' + dbox(e.d) + '<div class="mx"><small>Próximo evento</small><b>' + esc(e.title) + '</b><small><em>' + esc(dayLabel(e.d) + (e.h ? " · " + hora(e.h) : "")) + '</em>' + (e.sub ? " · " + esc(e.sub) : "") + '</small></div></div>');
 }
 var hintTimer = null;
-function flashHint(){ var h = $("#kHint"); h.innerHTML = (IS_WEB ? "<kbd>F</kbd> tela cheia · " : "") + (S.layout === "mapa" ? "<kbd>" + OKK + "</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>" + OKK + "</kbd> configurações") + (IS_PC ? " · <kbd>F11</kbd> tela cheia" + (window.PainelAndroid.displays() > 1 ? " · <kbd>F9</kbd> outro monitor" : "") : ""); if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
+function flashHint(){ var h = $("#kHint"); h.innerHTML = (IS_WEB ? "<kbd>F</kbd> tela cheia · " : "") + (S.layout === "mapa" ? "<kbd>" + OKK + "</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>" + OKK + "</kbd> configurações") + (IS_PC ? " · <kbd>F10</kbd> painel · <kbd>F11</kbd> tela cheia" + (window.PainelAndroid.displays() > 1 ? " · <kbd>F9</kbd> outro monitor" : "") : ""); if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
 
 /* ---------- Configurações (menu lateral) e primeira abertura (assistente) ---------- */
 var settingsEl = $("#settings");
 var TABS = [
-  ["celular", "Celular"], ["igreja", "Igreja e cidade"], ["avisos", "Avisos"], ["missionarios", "Missionários"], ["aniv", "Aniversariantes"],
+  ["celular", "Celular"], ["igreja", "Igreja e cidade"], ["avisos", "Avisos"], ["missionarios", "Missionários"], ["aniv", "Aniversariantes"], ["contagem", "Contagem regressiva"],
   ["layout", "Layout"], ["mostrar", "O que mostrar"], ["cores", "Cores e fundo"], ["fotos", "Fotos"], ["tela", "Tela"], ["sobre", "Atualizações"]
 ];
 var WIZ = [], wizStep = 0, curTab = "layout", wizard = false;
@@ -1574,6 +1731,21 @@ function renderPanes(){
       var n = settingsEl.querySelector('[data-rmms="' + Math.min(i, S.missionarios.length - 1) + '"]'); (n || $('#side [data-tab="missionarios"]')).focus();
     };
   });
+
+  /* Contagem */
+  var cdc = S.contagem, rest = cdc.ativa && cdc.fim ? cdc.fim - Date.now() : 0;
+  $("#cdStatus").textContent = cdc.ativa && rest > 0 ? "Contando: faltam " + cdFmt(rest) + " (termina às " + hhmm(new Date(cdc.fim)) + ")" : "Parada";
+  $("#cdGo").textContent = cdc.ativa ? "Reiniciar contagem" : "Iniciar contagem";
+  $("#cdStopBtn").classList.toggle("hidden", !cdc.ativa);
+  bindAll("[data-cdmodo]", function(b){ b.className = b.getAttribute("data-cdmodo") === cdc.modo ? "on" : ""; });
+  $("#cdGrpDur").classList.toggle("hidden", cdc.modo !== "duracao"); $("#cdGrpHor").classList.toggle("hidden", cdc.modo !== "horario");
+  $("#cdMins").innerHTML = [1, 3, 5, 10, 15, 20, 30, 45, 60].map(function(m){ return '<button data-f data-cdmin="' + m + '" class="' + (+cdc.minutos === m ? "on" : "") + '">' + m + " min</button>"; }).join("");
+  $("#cdHora").textContent = cdc.horario;
+  $("#cdAntes").innerHTML = [[0, "Agora"], [5, "5 min antes"], [10, "10 min antes"], [15, "15 min antes"], [30, "30 min antes"], [60, "1 h antes"]].map(function(a){ return '<button data-f data-cdantes="' + a[0] + '" class="' + (+cdc.antes === a[0] ? "on" : "") + '">' + a[1] + "</button>"; }).join("");
+  bindAll("[data-cdfim]", function(b){ b.className = (b.getAttribute("data-cdfim") === "1") === (cdc.fechar !== false) ? "on" : ""; });
+  if (document.activeElement !== $("#cdTxt")) $("#cdTxt").value = cdc.titulo || "";
+  bindAll("[data-cdmin]", function(b){ b.onclick = function(){ S.contagem.minutos = +b.getAttribute("data-cdmin"); saveSettings(); renderPanes(); focusSel('[data-cdmin="' + S.contagem.minutos + '"]'); }; });
+  bindAll("[data-cdantes]", function(b){ b.onclick = function(){ S.contagem.antes = +b.getAttribute("data-cdantes"); saveSettings(); renderPanes(); focusSel('[data-cdantes="' + S.contagem.antes + '"]'); }; });
 
   /* Aniversariantes */
   $("#anMes").className = S.anivPeriodo === "semana" ? "" : "on"; $("#anSem").className = S.anivPeriodo === "semana" ? "on" : "";
@@ -1694,9 +1866,17 @@ function toast(msg){
   var t = $("#toast"); t.textContent = msg; pcText(t); t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 4000);
 }
-var REMOTE_KEYS = ["mapAnim", "igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
+var REMOTE_KEYS = ["contagem", "mapAnim", "igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
 window.painelRemote = function(json){
   var o; try { o = JSON.parse(json); } catch(e){ return; }
+  var others = function(src){ return JSON.stringify(REMOTE_KEYS.filter(function(k){ return k !== "contagem"; }).map(function(k){ return src[k]; })); };
+  if (o.contagem && others(o) === others(S)){
+    var era = S.contagem && S.contagem.ativa;
+    S.contagem = o.contagem; cleanData(); saveSettings(); cdSync();
+    if (isOpen()) closeSettings();
+    toast(S.contagem.ativa ? (era ? "Contagem atualizada" : "Contagem iniciada") : (era ? "Contagem parada" : "Contagem salva"));
+    return;
+  }
   var before = { city: JSON.stringify(S.city), drive: S.driveFolder + "|" + S.driveKey, tempo: S.tempo, av: JSON.stringify(S.avisos), ms: JSON.stringify(S.missionarios), an: JSON.stringify(S.aniversariantes) + S.anivPeriodo };
   REMOTE_KEYS.forEach(function(k){ if (o[k] !== undefined) S[k] = o[k]; });
   cleanData();
@@ -1707,7 +1887,7 @@ window.painelRemote = function(json){
   if (JSON.stringify(S.avisos) !== before.av){ msg = "Avisos atualizados"; avIdx = 0; }
   else if (JSON.stringify(S.missionarios) !== before.ms){ msg = "Missionários atualizados"; }
   else if (JSON.stringify(S.aniversariantes) + S.anivPeriodo !== before.an){ msg = "Aniversariantes atualizados"; }
-  applyLook(); applyNight(); mpRestart();
+  applyLook(); applyNight(); mpRestart(); cdSync();
   if (S.driveFolder + "|" + S.driveKey !== before.drive) loadPhotos();
   if (isOpen()) closeSettings();
   toast(msg);
@@ -1764,6 +1944,7 @@ $("#avAdd").onclick = addQuickAviso;
 if (IS_PC){
   $("#pcAuto").onclick = function(){ window.PainelAndroid.setAutoStart(!window.PainelAndroid.autoStart()); renderPanes(); $("#pcAuto").focus(); };
   $("#pcDisplay").onclick = function(){ window.PainelAndroid.nextDisplay(); };
+  $("#pcPanel").onclick = function(){ closeSettings(); if (window.PainelAndroid.openPanel) window.PainelAndroid.openPanel(); };
   $("#pcQuit").onclick = function(){ window.PainelAndroid.quit(); };
 }
 /* Navegador: abre o editor, tela cheia, mantém a tela acesa e recebe o que o editor salvar */
@@ -1796,6 +1977,14 @@ if (IS_PC){
   bindAll(".js-ok", function(el){ el.textContent = "Enter"; });
   if (IS_PC) pcText(document.body);
 })();
+$("#cdGo").onclick = function(){ cdStartLocal(); closeSettings(); };
+$("#cdStopBtn").onclick = function(){ cdStopLocal(); renderPanes(); $("#cdGo").focus(); };
+bindAll("[data-cdmodo]", function(b){ b.onclick = function(){ S.contagem.modo = b.getAttribute("data-cdmodo"); saveSettings(); renderPanes(); focusSel('[data-cdmodo="' + S.contagem.modo + '"]'); }; });
+bindAll("[data-cdh]", function(b){ b.onclick = function(){
+  var hm = S.contagem.horario.split(":"), t = (+hm[0] * 60 + +hm[1] + +b.getAttribute("data-cdh") + 1440) % 1440;
+  t = Math.round(t / 5) * 5 % 1440; S.contagem.horario = pad(Math.floor(t / 60)) + ":" + pad(t % 60); saveSettings(); renderPanes(); focusSel('[data-cdh="' + b.getAttribute("data-cdh") + '"]'); }; });
+bindAll("[data-cdfim]", function(b){ b.onclick = function(){ S.contagem.fechar = b.getAttribute("data-cdfim") === "1"; saveSettings(); renderPanes(); focusSel('[data-cdfim="' + b.getAttribute("data-cdfim") + '"]'); }; });
+$("#cdTxtSave").onclick = function(){ S.contagem.titulo = $("#cdTxt").value.trim() || "O culto começa em"; saveSettings(); renderPanes(); toast("Texto salvo"); };
 $("#anMes").onclick = function(){ S.anivPeriodo = "mes"; saveSettings(); renderPanes(); mpRestart(); $("#anMes").focus(); };
 $("#anSem").onclick = function(){ S.anivPeriodo = "semana"; saveSettings(); renderPanes(); mpRestart(); $("#anSem").focus(); };
 $("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderPanes(); applyNight(); $("#nightOn").focus(); };
@@ -1862,7 +2051,7 @@ document.addEventListener("keydown", function(e){
   if (dirs[k] && !(inInput && (k === "ArrowLeft" || k === "ArrowRight"))){ e.preventDefault(); spatial(dirs[k]); }
   else if ((k === "Enter" || code === 13) && inInput){
     e.preventDefault();
-    ({ cityInput: searchCity, churchInput: saveChurch, avTitle: function(){ $("#avText").focus(); }, avText: addQuickAviso, driveInput: saveDrive, driveKeyInput: saveDriveKey }[a.id] || function(){})();
+    ({ cdTxt: function(){ $("#cdTxtSave").click(); }, cityInput: searchCity, churchInput: saveChurch, avTitle: function(){ $("#avText").focus(); }, avText: addQuickAviso, driveInput: saveDrive, driveKeyInput: saveDriveKey }[a.id] || function(){})();
   }
 });
 
@@ -1953,8 +2142,11 @@ loadPhotos(); setInterval(loadPhotos, 10 * 60e3); setInterval(nextPhoto, 20e3);
 window.addEventListener("resize", function(){ renderContent(); if (MP.on && MP.cam){ mpApply(MP.cam); if ($("#mpDetail").classList.contains("show")) mpDetailFor(MP.cam); } });
 
 if (IS_APP) saveSettings();
+cdSync();
 if (IS_WEB) window.MCLocal.ready.then(function(){ renderContent(); mpRestart(); loadPhotos(); });
 setTimeout(function(){ checkUpdate(false); }, 12e3); setInterval(function(){ checkUpdate(false); }, 6 * 3600e3);
+/* no computador quem configura é o painel de controle: a exibição não abre o assistente */
+if (IS_PC && !S.onboarded){ S.onboarded = true; saveSettings(); }
 if (!S.onboarded) openSettings(); else flashHint();
 })();
 </script>

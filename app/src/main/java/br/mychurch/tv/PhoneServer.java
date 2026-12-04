@@ -196,6 +196,11 @@ public class PhoneServer {
             return;
         }
         if ("/favicon.ico".equals(r.path)) { send(out, 404, "text/plain", new byte[0]); return; }
+        // Arquivos de apoio do editor (mapa e lista de lugares): públicos, não têm dados da igreja
+        if ("GET".equals(r.method) && ("/mapa.js".equals(r.path) || "/lugares.js".equals(r.path))) {
+            send(out, 200, "application/javascript; charset=utf-8", backend.asset(r.path.substring(1)));
+            return;
+        }
 
         if (!backend.token().equals(r.query.get("k"))) {
             text(out, 403, "application/json", "{\"error\":\"codigo\"}");

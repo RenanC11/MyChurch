@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>MyChurch · Painel de controle</title>
+<style>
+:root{--bg:#0a0e13;--card:#131a22;--line:#212b37;--deep:#0f151c;--text:#eef2f6;--muted:#8996a7;--soft:#b8c3d1;--accent:#f5b544;--on:#1a1405;--ok:#4fd18b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--deep);border-radius:.6rem;padding:.55rem .9rem}
+button:hover{border-color:#36465a}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button.danger{color:#ff8a8a}
+header{display:flex;align-items:center;gap:1.2rem;padding:.8rem 1.2rem;border-bottom:1px solid var(--line);flex:none}
+.logo{font-size:1.45rem;letter-spacing:-.01em}
+.logo b{font-weight:700}.logo span{color:var(--accent);font-weight:400}
+.sub{color:var(--muted);font-size:.9rem;padding-left:1rem;border-left:1px solid var(--line)}
+.status{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.92rem;color:var(--soft)}
+.status i{width:.6rem;height:.6rem;border-radius:50%;background:#5b6675;display:inline-block}
+.status.on i{background:var(--ok);box-shadow:0 0 0 .25rem rgba(79,209,139,.18)}
+main{flex:1;min-height:0;display:flex}
+aside{width:380px;flex:none;overflow:auto;padding:1rem;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:.9rem;padding:1rem}
+.card h2{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.8rem;display:flex;justify-content:space-between;align-items:center}
+.card h2 button{letter-spacing:0;text-transform:none;font-size:.82rem;padding:.3rem .6rem;color:var(--soft)}
+.diagram{position:relative;height:150px;margin-bottom:.9rem}
+.mon{position:absolute;border:2px solid #36465a;border-radius:.45rem;background:#1a232e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;cursor:pointer;transition:border-color .2s,background .2s}
+.mon:hover{border-color:#5a6b80}
+.mon b{font-size:1.6rem;font-weight:600;line-height:1}
+.mon small{font-size:.68rem;color:var(--muted);text-align:center;line-height:1.2}
+.mon.on{border-color:var(--accent);background:rgba(245,181,68,.14)}
+.mon.on small{color:var(--accent)}
+.rows{display:flex;flex-direction:column;gap:.45rem}
+.row{display:flex;align-items:center;gap:.7rem;padding:.55rem .65rem;border:1px solid var(--line);border-radius:.65rem;background:var(--deep)}
+.row.on{border-color:var(--accent)}
+.row .n{width:1.8rem;height:1.8rem;border-radius:.4rem;background:#1f2a36;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+.row.on .n{background:var(--accent);color:var(--on)}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{display:block;font-size:.8rem;color:var(--muted)}
+.row button{padding:.4rem .7rem;font-size:.85rem;white-space:nowrap}
+.row.on button{background:transparent;border-color:transparent;color:var(--accent);font-weight:600;cursor:default}
+.warn{margin-top:.7rem;font-size:.85rem;color:#f5cf8a;background:rgba(245,181,68,.08);border:1px solid rgba(245,181,68,.3);border-radius:.6rem;padding:.55rem .7rem}
+.acts{display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap}
+.tg{display:flex;align-items:center;gap:.7rem;width:100%;text-align:left;margin-bottom:.45rem}
+.tg .box{width:2.3rem;height:1.3rem;border-radius:1rem;background:#2a3441;position:relative;flex:none;transition:background .2s}
+.tg .box:after{content:"";position:absolute;left:.15rem;top:.15rem;width:1rem;height:1rem;border-radius:50%;background:#c9d1db;transition:left .2s}
+.tg.on .box{background:var(--accent)}
+.tg.on .box:after{left:1.15rem;background:#fff}
+.tg small{display:block;color:var(--muted);font-size:.8rem}
+.qrw{display:flex;gap:.9rem;align-items:center}
+.qr{width:110px;height:110px;background:#fff;border-radius:.5rem;padding:.35rem;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.note{color:var(--muted);font-size:.85rem}
+.mono{font-family:Consolas,monospace;font-size:.78rem;color:var(--muted);word-break:break-all;margin-top:.3rem}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.82rem}
+section.editor{flex:1;min-width:0;display:flex;flex-direction:column;background:#f4f5f7}
+section.editor iframe{flex:1;border:0;width:100%;background:#f4f5f7}
+kbd{border:1px solid #475466;border-radius:.3rem;padding:0 .35rem;font-family:inherit;font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><b>My</b><span>Church</span></div>
+  <div class="sub">Painel de controle</div>
+  <div class="status" id="status"><i></i><span>…</span></div>
+  <button id="btnSettingsShow" title="Abre as configurações da tela de exibição">Configurações da exibição</button>
+  <button class="primary" id="btnMain">Exibir</button>
+</header>
+<main>
+  <aside>
+    <div class="card">
+      <h2>Onde mostrar os avisos <button id="btnIdentify">Identificar telas</button></h2>
+      <div class="diagram" id="diagram"></div>
+      <div class="rows" id="rows"></div>
+      <div class="warn" id="warn" hidden></div>
+    </div>
+    <div class="card">
+      <h2>Ao abrir o MyChurch</h2>
+      <button class="tg" id="tgAuto"><span class="box"></span><span>Já começar exibindo<small>Abre direto no monitor escolhido</small></span></button>
+      <button class="tg" id="tgWin"><span class="box"></span><span>Abrir junto com o Windows<small>Bom para o computador da igreja</small></span></button>
+    </div>
+    <div class="card" id="phoneCard">
+      <h2>Editar pelo celular</h2>
+      <div class="qrw"><div class="qr" id="qr"></div><div class="note">Aponte a câmera do celular. Ele precisa estar no mesmo Wi-Fi deste computador.<div class="mono" id="phoneUrl"></div></div></div>
+    </div>
+    <div class="foot"><span id="ver"></span><button class="danger" id="btnQuit">Fechar o MyChurch</button></div>
+  </aside>
+  <section class="editor"><iframe id="editor" title="Editor"></iframe></section>
+</main>
+<script src="web/qrcode.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); }, PC = window.MyChurchPC, S = null, lastPhone = "";
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function nome(d){ return "Tela " + d.n + (d.label ? " · " + d.label : ""); }
+
+function render(s){
+  S = s;
+  var ds = s.displays, cur = s.target, curD = ds.filter(function(d){ return d.id === cur; })[0];
+  /* status */
+  $("#status").className = "status" + (cur ? " on" : "");
+  $("#status span").textContent = cur === "janela" ? "Exibindo numa janela" : curD ? "Exibindo na " + nome(curD) : "Exibição parada";
+  $("#btnMain").textContent = cur ? "Parar exibição" : "Exibir";
+  $("#btnSettingsShow").hidden = !cur;
+
+  /* desenho dos monitores, na posição em que estão */
+  var box = $("#diagram"), W = box.clientWidth || 340, H = 150;
+  var minX = Math.min.apply(null, ds.map(function(d){ return d.x; })), minY = Math.min.apply(null, ds.map(function(d){ return d.y; }));
+  var maxX = Math.max.apply(null, ds.map(function(d){ return d.x + d.bw; })), maxY = Math.max.apply(null, ds.map(function(d){ return d.y + d.bh; }));
+  var k = Math.min((W - 8) / (maxX - minX), (H - 8) / (maxY - minY)), ox = (W - (maxX - minX) * k) / 2, oy = (H - (maxY - minY) * k) / 2;
+  box.innerHTML = ds.map(function(d){
+    var tags = [d.primary ? "principal" : "", d.hasPanel ? "painel aqui" : "", d.id === cur ? "exibindo" : ""].filter(Boolean).join(" · ");
+    return '<div class="mon' + (d.id === cur ? " on" : "") + '" data-id="' + d.id + '" title="Exibir na ' + esc(nome(d)) + '" style="left:' + (ox + (d.x - minX) * k + 2) + 'px;top:' + (oy + (d.y - minY) * k + 2) + 'px;width:' + (d.bw * k - 4) + 'px;height:' + (d.bh * k - 4) + 'px"><b>' + d.n + '</b><small>' + esc(tags) + '</small></div>';
+  }).join("");
+  /* lista */
+  $("#rows").innerHTML = ds.map(function(d){
+    var on = d.id === cur;
+    return '<div class="row' + (on ? " on" : "") + '"><span class="n">' + d.n + '</span><span class="t"><b>' + esc(nome(d)) + '</b><span>' + d.w + "×" + d.h + (d.primary ? " · principal" : "") + (d.hasPanel ? " · este painel está aqui" : "") + '</span></span><button data-id="' + d.id + '">' + (on ? "✓ Exibindo" : "Exibir aqui") + '</button></div>';
+  }).join("") +
+    '<div class="row' + (cur === "janela" ? " on" : "") + '"><span class="n">▭</span><span class="t"><b>Numa janela</b><span>Para testar ou ver uma prévia</span></span><button data-id="janela">' + (cur === "janela" ? "✓ Exibindo" : "Abrir janela") + '</button></div>';
+  [].forEach.call(document.querySelectorAll("[data-id]"), function(el){ el.onclick = function(){ var id = el.getAttribute("data-id"); if (id !== S.target) PC.showOn(id); }; });
+  /* aviso: exibição no mesmo monitor do painel */
+  var same = curD && curD.hasPanel;
+  $("#warn").hidden = !(same || ds.length === 1);
+  $("#warn").innerHTML = same ? "A exibição está no mesmo monitor deste painel e vai cobri-lo. Para voltar ao painel, aperte <kbd>Esc</kbd> ou <kbd>F10</kbd> na exibição."
+    : "Só há um monitor ligado. Ligue o projetor ou a TV no computador e ela aparece aqui na hora.";
+  /* opções */
+  $("#tgAuto").classList.toggle("on", !!s.autoShow);
+  $("#tgWin").classList.toggle("on", !!s.autoStart);
+  /* celular */
+  $("#phoneCard").hidden = !s.phone;
+  if (s.phone && s.phone !== lastPhone){
+    lastPhone = s.phone; $("#phoneUrl").textContent = s.phone;
+    try { var q = qrcode(0, "M"); q.addData(s.phone); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){}
+  }
+  $("#ver").textContent = "Versão " + s.version;
+}
+
+$("#btnMain").onclick = function(){ if (S && S.target) PC.stop(); else PC.showOn(S && S.saved && (S.saved === "janela" || S.displays.some(function(d){ return d.id === S.saved; })) ? S.saved : (S.displays.filter(function(d){ return !d.hasPanel; })[0] || S.displays[0]).id); };
+$("#btnIdentify").onclick = function(){ PC.identify(); };
+$("#btnSettingsShow").onclick = function(){ PC.openSettingsOnShow(); };
+$("#tgAuto").onclick = function(){ PC.setAutoShow(!S.autoShow); };
+$("#tgWin").onclick = function(){ PC.setAutoStart(!S.autoStart); };
+$("#btnQuit").onclick = function(){ if (confirm("Fechar o MyChurch? A tela de exibição também fecha.")) PC.quit(); };
+window.addEventListener("resize", function(){ if (S) render(S); });
+
+PC.onState(render);
+PC.state().then(render);
+PC.editorUrl().then(function(u){ $("#editor").src = u; });
+})();
+</script>
+</body>
+</html>

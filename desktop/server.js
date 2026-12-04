@@ -66,6 +66,8 @@ function createServer(backend){
     const u = new URL(req.url, "http://x"), p = decodeURIComponent(u.pathname), q = u.searchParams, m = req.method;
     if (m === "GET" && (p === "/" || p === "/index.html")) return send(res, 200, "text/html; charset=utf-8", backend.asset("phone.html"));
     if (p === "/favicon.ico") return notFound(res);
+    /* arquivos de apoio do editor (mapa e lista de lugares): públicos, não têm dados da igreja */
+    if (m === "GET" && /^\/(mapa|lugares)\.js$/.test(p)) return send(res, 200, "application/javascript; charset=utf-8", backend.asset(p.slice(1)));
     if (backend.token() !== q.get("k")) return json(res, { error: "codigo" }, 403);
 
     if (p === "/api/settings"){

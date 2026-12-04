@@ -1,12 +1,15 @@
 // MyChurch para computador.
-// Usa as mesmas telas do app da TV (pasta web, copiada de app/src/main/assets) e oferece a elas
-// a mesma "ponte" (window.PainelAndroid) que o app Android oferece.
+// Duas janelas:
+//  - Painel de controle: escolhe o monitor da exibição e traz o editor (o mesmo do celular).
+//  - Exibição: as mesmas telas do app da TV (pasta web, copiada de app/src/main/assets), em tela cheia
+//    no monitor escolhido. Recebe a mesma "ponte" (window.PainelAndroid) que o app Android oferece.
 "use strict";
 const { app, BrowserWindow, ipcMain, screen, powerSaveBlocker, powerMonitor, Menu, net, shell } = require("electron");
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
 const crypto = require("crypto");
+const { pathToFileURL } = require("url");
 const { spawn } = require("child_process");
 const { createServer, listen, isImage } = require("./server");
 
@@ -16,12 +19,12 @@ const WEB = path.join(__dirname, "web");
 
 if (!app.requestSingleInstanceLock()){ app.quit(); return; }
 
-let win = null, port = 8765, updateFile = null, downloading = false;
+let panel = null, show = null, port = 8765, updateFile = null, downloading = false, awake = null, quitting = false;
 const DATA = () => app.getPath("userData");
 const dir = name => { const d = path.join(DATA(), name); fs.mkdirSync(d, { recursive: true }); return d; };
 const PREFS = () => path.join(DATA(), "prefs.json");
 
-/* ---------- preferências do programa (código do QR, configurações, monitor) ---------- */
+/* ---------- preferências do programa ---------- */
 function readPrefs(){ try { return JSON.parse(fs.readFileSync(PREFS(), "utf8")); } catch (e) { return {}; } }
 function writePrefs(p){ try { fs.writeFileSync(PREFS(), JSON.stringify(p)); } catch (e) {} }
 function pref(k, v){ const p = readPrefs(); if (v === undefined) return p[k]; p[k] = v; writePrefs(p); return v; }
@@ -34,7 +37,7 @@ function token(){
   }
   return t;
 }
-function js(code){ if (win && !win.isDestroyed()) win.webContents.executeJavaScript(code).catch(() => {}); }
+function js(code){ if (show && !show.isDestroyed()) show.webContents.executeJavaScript(code).catch(() => {}); }
 
 /* ---------- endereço na rede (para o QR code) ---------- */
 function localIp(){
@@ -44,76 +47,150 @@ function localIp(){
     for (const a of all[name] || []){
       if (a.internal || (a.family !== "IPv4" && a.family !== 4)) continue;
       const priv = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(a.address);
-      const score = (priv ? 2 : 0) + (/wi-?fi|wlan|wireless|ethernet|^eth|^en/i.test(name) ? 1 : 0);
-      cand.push({ ip: a.address, score });
+      cand.push({ ip: a.address, score: (priv ? 2 : 0) + (/wi-?fi|wlan|wireless|ethernet|^eth|^en/i.test(name) ? 1 : 0) });
     }
   }
   cand.sort((a, b) => b.score - a.score);
   return cand.length ? cand[0].ip : null;
 }
+const phoneUrl = () => { const ip = localIp(); return ip ? "http://" + ip + ":" + port + "/?k=" + token() : null; };
 
-/* ---------- monitores: abre no segundo monitor (projetor/TV) se houver ---------- */
-function pickDisplay(){
-  const all = screen.getAllDisplays(), saved = pref("display");
-  const found = all.find(d => String(d.id) === String(saved));
-  if (found) return found;
-  const prim = screen.getPrimaryDisplay();
-  return all.find(d => d.id !== prim.id) || prim;
+/* ---------- monitores ---------- */
+function displaysInfo(){
+  const prim = screen.getPrimaryDisplay(), cur = currentTarget();
+  return screen.getAllDisplays().map((d, i) => ({
+    id: String(d.id), n: i + 1, label: d.label || "", primary: d.id === prim.id,
+    w: Math.round(d.size.width * d.scaleFactor), h: Math.round(d.size.height * d.scaleFactor),
+    x: d.bounds.x, y: d.bounds.y, bw: d.bounds.width, bh: d.bounds.height,
+    hasPanel: !!(panel && !panel.isDestroyed() && screen.getDisplayMatching(panel.getBounds()).id === d.id),
+    current: cur === String(d.id)
+  }));
 }
-function placeOn(d){
-  if (!win) return;
-  const wasFull = win.isFullScreen();
-  if (wasFull) win.setFullScreen(false);
-  win.setBounds(d.bounds);
-  setTimeout(() => { if (win) win.setFullScreen(true); }, wasFull ? 350 : 50);
+/* onde a exibição está: id do monitor, "janela" ou null (parada) */
+function currentTarget(){
+  if (!show || show.isDestroyed() || !show.isVisible()) return null;
+  if (!show.isFullScreen() && pref("target") === "janela") return "janela";
+  return String(screen.getDisplayMatching(show.getBounds()).id);
 }
-function nextDisplay(){
-  const all = screen.getAllDisplays(); if (all.length < 2 || !win) return false;
-  const cur = screen.getDisplayMatching(win.getBounds()), i = all.findIndex(d => d.id === cur.id), nx = all[(i + 1) % all.length];
-  pref("display", nx.id); placeOn(nx); return true;
+function state(){
+  const auto = pref("autoShow"), many = screen.getAllDisplays().length > 1;
+  return { displays: displaysInfo(), target: currentTarget(), saved: pref("target") || null, autoShow: auto === true || (auto !== false && many), autoStart: autoStart(), phone: phoneUrl(), version: app.getVersion() };
+}
+function sendState(){ if (panel && !panel.isDestroyed()) panel.webContents.send("mc:state", state()); }
+function findDisplay(id){ return screen.getAllDisplays().find(d => String(d.id) === String(id)); }
+/* monitor padrão: o salvo; senão um que não tenha o painel; senão o principal */
+function defaultTarget(){
+  const saved = pref("target");
+  if (saved === "janela" || findDisplay(saved)) return saved;
+  const all = screen.getAllDisplays(), prim = screen.getPrimaryDisplay();
+  return String((all.find(d => d.id !== prim.id) || prim).id);
 }
 
-/* ---------- janela ---------- */
-function createWindow(){
-  const d = pickDisplay();
-  win = new BrowserWindow({
-    x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height,
-    backgroundColor: "#0a0e13", show: false, autoHideMenuBar: true, title: "MyChurch",
+/* ---------- janela de exibição ---------- */
+function createShow(){
+  show = new BrowserWindow({
+    show: false, backgroundColor: "#0a0e13", autoHideMenuBar: true, title: "MyChurch · Exibição",
     icon: path.join(__dirname, "build", "icon.png"),
     webPreferences: {
-      preload: path.join(__dirname, "preload.js"),
-      contextIsolation: true, nodeIntegration: false, sandbox: false,
+      preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: false,
       webSecurity: false,            /* igual ao app da TV: as telas buscam tempo, Drive e atualizações direto */
       backgroundThrottling: false
     }
   });
-  Menu.setApplicationMenu(null);
-  win.once("ready-to-show", () => { win.show(); win.setFullScreen(true); });
-  win.loadFile(path.join(WEB, "index.html"));
-
-  /* links externos abrem no navegador, nunca dentro do programa */
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
-  win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file:")) e.preventDefault(); });
-
-  /* atalhos: F11 tela cheia · F9 outro monitor · Ctrl+Q sair */
-  win.webContents.on("before-input-event", (e, input) => {
+  show.loadFile(path.join(WEB, "index.html"));
+  show.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  show.webContents.on("will-navigate", (e, url) => { if (!url.startsWith("file:")) e.preventDefault(); });
+  show.webContents.on("before-input-event", (e, input) => {
     if (input.type !== "keyDown") return;
-    if (input.key === "F11"){ win.setFullScreen(!win.isFullScreen()); e.preventDefault(); }
+    if (input.key === "F11"){ show.setFullScreen(!show.isFullScreen()); e.preventDefault(); }
     else if (input.key === "F9"){ nextDisplay(); e.preventDefault(); }
+    else if (input.key === "F10"){ focusPanel(); e.preventDefault(); }
     else if ((input.control || input.meta) && input.key.toLowerCase() === "q"){ app.quit(); e.preventDefault(); }
+    else if (input.key === "Escape"){
+      /* Esc fecha o que estiver aberto na tela; se não houver nada e a exibição estiver no mesmo monitor do painel, volta para o painel */
+      show.webContents.executeJavaScript("(window.painelBack && window.painelBack()) ? 1 : 0").then(v => {
+        if (!v && samePanelMonitor()) stopShow();
+      }).catch(() => {});
+    }
   });
-  win.on("closed", () => { win = null; });
+  show.on("close", e => { if (!quitting){ e.preventDefault(); stopShow(); } });
+  show.on("closed", () => { show = null; });
+  show.on("enter-full-screen", sendState); show.on("leave-full-screen", sendState); show.on("move", sendState);
+}
+function samePanelMonitor(){
+  if (!panel || panel.isDestroyed() || !show || show.isDestroyed()) return false;
+  return screen.getDisplayMatching(panel.getBounds()).id === screen.getDisplayMatching(show.getBounds()).id;
+}
+function showOn(target){
+  if (!show || show.isDestroyed()) createShow();
+  pref("target", String(target));
+  if (target === "janela"){
+    const prim = screen.getPrimaryDisplay().workArea;
+    if (show.isFullScreen()) show.setFullScreen(false);
+    const w = Math.min(1280, prim.width - 80), h = Math.round(w * 9 / 16);
+    show.setBounds({ x: prim.x + Math.round((prim.width - w) / 2), y: prim.y + Math.round((prim.height - h) / 2), width: w, height: h });
+    show.show(); sendState(); return;
+  }
+  const d = findDisplay(target) || screen.getPrimaryDisplay();
+  const go = () => { show.setBounds(d.bounds); show.show(); show.setFullScreen(true); setTimeout(sendState, 600); };
+  if (show.isFullScreen()){ show.setFullScreen(false); setTimeout(go, 400); } else go();
+  /* se a exibição foi para o monitor do painel, o painel continua acessível com F10 ou Esc */
+}
+function stopShow(){
+  if (show && !show.isDestroyed()){ if (show.isFullScreen()) show.setFullScreen(false); show.hide(); }
+  focusPanel(); sendState();
+}
+function nextDisplay(){
+  const all = screen.getAllDisplays(); if (all.length < 2 || !show) return false;
+  const cur = screen.getDisplayMatching(show.getBounds()), i = all.findIndex(d => d.id === cur.id);
+  showOn(String(all[(i + 1) % all.length].id)); return true;
 }
 
-/* ---------- ponte com as telas (mesmos nomes do app Android) ---------- */
+/* ---------- painel de controle ---------- */
+function createPanel(){
+  const prim = screen.getPrimaryDisplay().workArea;
+  panel = new BrowserWindow({
+    width: Math.min(1360, prim.width), height: Math.min(860, prim.height), x: prim.x + Math.max(0, Math.round((prim.width - Math.min(1360, prim.width)) / 2)),
+    y: prim.y + Math.max(0, Math.round((prim.height - Math.min(860, prim.height)) / 2)),
+    minWidth: 980, minHeight: 620, backgroundColor: "#0a0e13", title: "MyChurch · Painel de controle", autoHideMenuBar: true, show: false,
+    icon: path.join(__dirname, "build", "icon.png"),
+    webPreferences: { preload: path.join(__dirname, "preload-controle.js"), contextIsolation: true, nodeIntegration: false, sandbox: false, webSecurity: false }
+  });
+  panel.loadFile(path.join(__dirname, "controle.html"));
+  panel.once("ready-to-show", () => { panel.show(); if (prim.width < 1400) panel.maximize(); });
+  panel.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) shell.openExternal(url); return { action: "deny" }; });
+  panel.webContents.on("before-input-event", (e, input) => {
+    if (input.type === "keyDown" && (input.control || input.meta) && input.key.toLowerCase() === "q"){ app.quit(); e.preventDefault(); }
+  });
+  panel.on("move", sendState);
+  panel.on("closed", () => { panel = null; app.quit(); });
+}
+function focusPanel(){
+  if (!panel || panel.isDestroyed()) return;
+  if (panel.isMinimized()) panel.restore();
+  panel.show(); panel.focus();
+}
+function autoStart(){ try { return app.getLoginItemSettings().openAtLogin; } catch (e) { return false; } }
+
+/* ---------- identificar monitores: mostra um número grande em cada um ---------- */
+function identify(){
+  screen.getAllDisplays().forEach((d, i) => {
+    const w = new BrowserWindow({ x: d.bounds.x + Math.round(d.bounds.width / 2) - 180, y: d.bounds.y + Math.round(d.bounds.height / 2) - 180, width: 360, height: 360,
+      frame: false, transparent: true, alwaysOnTop: true, skipTaskbar: true, focusable: false, resizable: false, show: false });
+    const html = "<html><body style='margin:0;display:flex;align-items:center;justify-content:center;height:100vh;font:600 220px Segoe UI,Roboto,sans-serif;color:#fff;" +
+      "background:rgba(10,14,19,.88);border:6px solid #f5b544;border-radius:40px;box-sizing:border-box'>" + (i + 1) + "</body></html>";
+    w.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
+    w.once("ready-to-show", () => w.showInactive());
+    setTimeout(() => { if (!w.isDestroyed()) w.close(); }, 2600);
+  });
+}
+
+/* ---------- ponte com a tela de exibição (mesmos nomes do app Android) ---------- */
 function versionCode(){ const m = String(app.getVersion()).match(/(\d+)\s*$/); return m ? +m[1] : 0; }
 const bridge = {
-  listPhotos(){
-    const d = dir("photos");
-    return JSON.stringify(fs.readdirSync(d).filter(isImage).sort().map(n => require("url").pathToFileURL(path.join(d, n)).href));
-  },
-  mediaBase(){ return require("url").pathToFileURL(dir("midia")).href + "/"; },
-  serverInfo(){ const ip = localIp(); return ip ? JSON.stringify({ url: "http://" + ip + ":" + port + "/?k=" + token(), ip, port }) : "{}"; },
+  listPhotos(){ const d = dir("photos"); return JSON.stringify(fs.readdirSync(d).filter(isImage).sort().map(n => pathToFileURL(path.join(d, n)).href)); },
+  mediaBase(){ return pathToFileURL(dir("midia")).href + "/"; },
+  serverInfo(){ const u = phoneUrl(); return u ? JSON.stringify({ url: u, ip: localIp(), port }) : "{}"; },
   saveSettings(json){ if (json && String(json).startsWith("{")) pref("settings", String(json)); },
   version(){ return app.getVersion(); },
   versionCode(){ return versionCode(); },
@@ -123,14 +200,34 @@ const bridge = {
   installUpdate(url){ if (url && /^https:\/\//.test(url)) downloadUpdate(url); },
   retryInstall(){ if (updateFile && fs.existsSync(updateFile)){ runInstaller(); return true; } return false; },
   isDesktop(){ return true; },
-  autoStart(){ try { return app.getLoginItemSettings().openAtLogin; } catch (e) { return false; } },
-  setAutoStart(on){ try { app.setLoginItemSettings({ openAtLogin: !!on }); } catch (e) {} return bridge.autoStart(); },
+  autoStart(){ return autoStart(); },
+  setAutoStart(on){ try { app.setLoginItemSettings({ openAtLogin: !!on }); } catch (e) {} sendState(); return autoStart(); },
   displays(){ return screen.getAllDisplays().length; },
   nextDisplay(){ return nextDisplay(); },
+  openPanel(){ focusPanel(); return true; },
+  /* contagem regressiva: ao chegar a zero esconde a exibição; ao iniciar, mostra se estiver parada */
+  closeShow(){ setTimeout(stopShow, 50); return true; },
+  showMe(){ if (!show || show.isDestroyed() || !show.isVisible()) setTimeout(() => showOn(defaultTarget()), 50); return true; },
   quit(){ setTimeout(() => app.quit(), 100); return true; }
 };
 for (const name of Object.keys(bridge)){
   ipcMain.on("mc:" + name, (e, ...args) => { try { e.returnValue = bridge[name](...args); } catch (err) { e.returnValue = null; } });
+}
+
+/* ---------- comandos do painel de controle ---------- */
+const control = {
+  state: () => state(),
+  showOn: target => { showOn(target); return true; },
+  stop: () => { stopShow(); return true; },
+  identify: () => { identify(); return true; },
+  setAutoShow: on => { pref("autoShow", !!on); sendState(); return true; },
+  setAutoStart: on => { bridge.setAutoStart(on); return true; },
+  editorUrl: () => "http://127.0.0.1:" + port + "/?k=" + token() + "&embed=1",
+  openSettingsOnShow: () => { if (show && show.isVisible()){ show.focus(); js("window.painelMenu && window.painelMenu()"); } return true; },
+  quit: () => { setTimeout(() => app.quit(), 100); return true; }
+};
+for (const name of Object.keys(control)){
+  ipcMain.handle("ctl:" + name, (e, ...args) => control[name](...args));
 }
 
 /* ---------- atualização: baixa o instalador novo do GitHub e instala sozinho ---------- */
@@ -169,9 +266,11 @@ function runInstaller(){
 }
 
 /* ---------- início ---------- */
-app.on("second-instance", () => { if (win){ if (win.isMinimized()) win.restore(); win.focus(); } });
+app.on("second-instance", focusPanel);
+app.on("before-quit", () => { quitting = true; });
 app.whenReady().then(async () => {
-  powerSaveBlocker.start("prevent-display-sleep");
+  Menu.setApplicationMenu(null);
+  awake = powerSaveBlocker.start("prevent-display-sleep");
   const server = createServer({
     asset: n => fs.readFileSync(path.join(WEB, n)),
     token,
@@ -182,7 +281,16 @@ app.whenReady().then(async () => {
     onPhotosChanged: () => js("window.painelPhotosChanged && window.painelPhotosChanged()")
   });
   try { port = await listen(server, 8765, 10); } catch (e) { port = 0; }
-  createWindow();
+  createPanel();
+  createShow();
+  /* com dois monitores (ou se a pessoa pediu), já começa exibindo */
+  const many = screen.getAllDisplays().length > 1, auto = pref("autoShow");
+  if (auto === true || (auto !== false && many)) show.once("ready-to-show", () => showOn(defaultTarget()));
+  ["display-added", "display-removed", "display-metrics-changed"].forEach(ev => screen.on(ev, () => {
+    const t = pref("target");
+    if (show && show.isVisible() && t !== "janela" && !findDisplay(t)) showOn(String(screen.getPrimaryDisplay().id));
+    sendState();
+  }));
   powerMonitor.on("resume", () => js("window.painelResume && window.painelResume()"));
 });
 app.on("window-all-closed", () => app.quit());
