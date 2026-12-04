@@ -28,7 +28,7 @@ body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system
 .cd.mini .cd-mini-label{opacity:1;transition-delay:.9s}
 .cd-hide{visibility:hidden !important}
 /* com a contagem pequena no lugar do relógio, o texto dela ocupa o lugar do nome/saudação */
-body.cd-mini #clock .church, body.cd-mini #clock .greet, body.cd-mini .r-church, body.cd-mini .m-church, body.cd-mini .m-greet{visibility:hidden}
+body.cd-mini .mp-church, body.cd-mini #clock .church, body.cd-mini #clock .greet, body.cd-mini .r-church, body.cd-mini .m-church, body.cd-mini .m-greet{visibility:hidden}
 .cd-big{font-size:2.4rem !important;font-weight:500;margin:.4rem 0 1rem}
 #nightVeil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 3s}
 body.night #nightVeil{opacity:.45}
@@ -226,14 +226,15 @@ body.lay-mapa #vMapa{display:block}
 .mk.dim{opacity:.45}
 .mp-top{position:absolute;left:4rem;right:4rem;top:3rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;z-index:2}
 .mp-church{font-size:1.05rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--accent)}
-.mp-clock{display:flex;align-items:baseline;gap:1.1rem;white-space:nowrap;margin-left:auto}
+.mp-left{display:flex;flex-direction:column;gap:.5rem}
+.mp-clock{display:flex;align-items:baseline;gap:1.1rem;white-space:nowrap}
 .mp-clock .t{font-size:4.6rem;font-weight:700;line-height:1;letter-spacing:-.01em}
 .mp-clock .d{font-size:1.6rem;color:var(--soft);font-weight:500}
 .mp-title{position:absolute;left:4rem;bottom:4rem;z-index:2;opacity:0;transform:translateY(1rem);transition:opacity .9s,transform .9s}
 #vMapa.ov .mp-title{opacity:1;transform:none}
 .mp-title b{display:block;font-size:4rem;font-weight:600;line-height:1.1}
 .mp-title span{display:block;font-size:1.6rem;color:var(--soft);margin-top:.5rem}
-.mp-card{position:absolute;left:5rem;top:50%;width:38%;transform:translateY(-50%);z-index:2}
+.mp-card{position:absolute;left:5rem;top:calc(50% + 2.5rem);width:38%;transform:translateY(-50%);z-index:2}
 .mp-card > *{opacity:0;transform:translateY(1.2rem);transition:opacity .7s ease,transform .7s ease}
 .mp-card.show > *{opacity:1;transform:none}
 .mp-card.show > :nth-child(2){transition-delay:.12s}
@@ -494,7 +495,7 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
   <div class="mp-shade"></div>
   <svg class="mp-arc" id="mpArc"><path id="mpArcPath" pathLength="1" d=""/></svg>
   <div class="mp-marks" id="mpMarks"></div>
-  <div class="mp-top"><div class="mp-church js-church"></div><div class="mp-clock" data-w="clock"><div class="t num js-time">--:--</div><div class="d js-date"></div></div></div>
+  <div class="mp-top"><div class="mp-left"><div class="mp-church js-church"></div><div class="mp-clock" data-w="clock"><div class="t num js-time">--:--</div><div class="d js-date"></div></div></div></div>
   <div class="mp-title" id="mpTitle"></div>
   <div class="mp-card" id="mpCard"></div>
   <div class="mp-aviso" id="mpAviso"></div>
@@ -1070,13 +1071,13 @@ function cdStopLocal(){ S.contagem.ativa = false; saveSettings(); cdSync(); }
 function cdHide(){
   clearInterval(CD.timer); CD.timer = null; CD.phase = ""; CD.ending = false; CD.shownAt = 0;
   $("#cd").className = "cd"; document.body.classList.remove("cd-mini");
-  if (CD.target){ CD.target.classList.remove("cd-hide"); CD.target = null; }
+  if (CD.target){ CD.target.classList.remove("cd-hide"); CD.target.style.minWidth = ""; CD.target = null; }
 }
 /* onde fica o relógio no layout atual (a contagem pequena vai para lá) */
 function cdClockRect(){
   var r = document.documentElement.getBoundingClientRect(), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   var el = [].filter.call(document.querySelectorAll(".view .js-time"), function(e){ return e.offsetParent && e.getBoundingClientRect().width > 0; })[0];
-  if (CD.target && CD.target !== el) CD.target.classList.remove("cd-hide");
+  if (CD.target && CD.target !== el){ CD.target.classList.remove("cd-hide"); CD.target.style.minWidth = ""; }
   CD.target = el || null;
   if (!el) return { left: r.width - 14 * rem, right: r.width - 3 * rem, top: 2.6 * rem, height: 3.2 * rem, align: "right" };
   var b = el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(el).fontSize), cx = b.left + b.width / 2;
@@ -1097,6 +1098,7 @@ function cdPlace(phase, animate){
   var nl = num.offsetLeft, nt = num.offsetTop, nw = num.offsetWidth;
   var x = t.align === "right" ? t.right - (nl + nw) * sc : t.align === "center" ? t.center - (nl + nw / 2) * sc : t.left - nl * sc, y = t.top - nt * sc - nH * sc * 0.02;
   box.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+  if (CD.target) CD.target.style.minWidth = Math.ceil(nw * sc + 4) + "px";
   var ml = $("#cdMini"), rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   ml.style.top = Math.max(4, t.top - 1.6 * rem) + "px";
   ml.style.transform = "";
@@ -1110,7 +1112,7 @@ function cdTick(){
   var now = Date.now(), rest = c.fim - now, from = c.modo === "horario" && c.antes > 0 ? c.fim - c.antes * 60000 : 0;
   if (now < from){
     /* "começar a mostrar X min antes": ainda não é hora de aparecer */
-    if (CD.phase){ el.className = "cd"; document.body.classList.remove("cd-mini"); if (CD.target) CD.target.classList.remove("cd-hide"); CD.phase = ""; }
+    if (CD.phase){ el.className = "cd"; document.body.classList.remove("cd-mini"); if (CD.target){ CD.target.classList.remove("cd-hide"); CD.target.style.minWidth = ""; } CD.phase = ""; }
     CD.shownAt = 0; return;
   }
   if (!CD.shownAt) CD.shownAt = now;
@@ -1127,7 +1129,7 @@ function cdTick(){
     el.classList.toggle("full", want === "full"); el.classList.toggle("mini", want === "mini");
     document.body.classList.toggle("cd-mini", want === "mini");
     if (want === "mini"){ cdPlace("mini", !first); setTimeout(function(){ if (CD.phase === "mini" && CD.target) CD.target.classList.add("cd-hide"); }, first ? 0 : 1000); }
-    else { if (CD.target) CD.target.classList.remove("cd-hide"); cdPlace("full", !first); }
+    else { if (CD.target){ CD.target.classList.remove("cd-hide"); CD.target.style.minWidth = ""; } cdPlace("full", !first); }
     CD.phase = want; CD.animUntil = first ? 0 : now + 1250;
   } else if (now > (CD.animUntil || 0)) cdPlace(CD.phase, false);
 }
