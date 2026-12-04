@@ -1,0 +1,1 @@
+window.PAINEL_FOTOS = [];

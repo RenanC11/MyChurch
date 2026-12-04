@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0e13">
+<title>MyChurch · Configurar</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--line:#e4e7ec;--text:#14181f;--muted:#6b7585;--accent:#e0a12e;--accent-bg:#fff4dc;--accent-ink:#6b4a07;--bad:#d64545}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:5rem}
+header{background:#0a0e13;color:#eef2f6;padding:1.3rem 1.2rem .2rem;padding-top:calc(1.3rem + env(safe-area-inset-top))}
+header h1{font-size:1.3rem;font-weight:600}
+header p{color:#9aa6b6;font-size:.9rem;margin-top:.15rem}
+.status{display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;margin-top:.6rem;color:#c9d3df}
+.status i{width:.55rem;height:.55rem;border-radius:50%;background:#8996a7;display:inline-block}
+.status.on i{background:#4fd18b}.status.off i{background:#ff6b6b}
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:transparent;border:0;color:#9aa6b6;font:inherit;font-size:.95rem;font-weight:500;padding:.75rem .7rem;border-bottom:3px solid transparent;border-radius:0}
+.tabs button.on{color:#fff;border-bottom-color:var(--accent)}
+.tabbar{position:sticky;top:0;z-index:4;background:#0a0e13;padding:.5rem .6rem 0}
+main{max-width:34rem;margin:0 auto;padding:1rem}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:1.1rem 1.1rem 1.2rem;margin-bottom:1rem}
+.card h2{font-size:1.05rem;font-weight:600;margin-bottom:.2rem}
+.card .help{color:var(--muted);font-size:.88rem;margin-bottom:.8rem}
+.head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.8rem}
+.head h2{margin:0}
+.cur{font-weight:500;margin-bottom:.7rem}
+.row{display:flex;gap:.5rem}
+.row > *{min-width:0}
+input[type=text],input[type=url],input[type=date],input[type=time],input[type=number],textarea{flex:1;width:100%;min-width:0;font:inherit;padding:.7rem .85rem;border:1px solid var(--line);border-radius:.7rem;background:#fafbfc;color:var(--text);-webkit-appearance:none;appearance:none}
+input[type=date],input[type=time]{min-height:2.85rem}
+textarea{resize:vertical;min-height:6rem;line-height:1.4}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0;border-color:transparent}
+button{font:inherit;font-weight:500;border:1px solid var(--line);background:#fff;border-radius:.7rem;padding:.65rem .95rem;color:var(--text);cursor:pointer}
+button.primary{background:#14181f;color:#fff;border-color:#14181f}
+button.add{background:var(--accent);border-color:var(--accent);color:#1a1405;font-weight:600}
+button.danger{color:var(--bad);border-color:#f1c9c9}
+button:disabled{opacity:.5}
+.field{margin-bottom:.85rem}
+.field > label{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.3rem}
+.field .hint{font-size:.8rem;color:var(--muted);margin-top:.3rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem}
+.form{border:2px solid var(--accent);background:#fffdf7}
+.form .actions{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.form .actions .grow{flex:1}
+.check{display:flex;align-items:center;gap:.6rem;padding:.65rem .75rem;border:1px solid var(--line);border-radius:.7rem;background:#fff;width:100%;text-align:left}
+.check .box{width:1.25rem;height:1.25rem;border-radius:.35rem;border:2px solid #b6bec9;flex:none;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+.check.on{border-color:var(--accent);background:var(--accent-bg)}
+.check.on .box{background:var(--accent);border-color:var(--accent)}
+.check small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.imgpick{display:flex;align-items:center;gap:.8rem}
+.imgpick .prev{width:5.5rem;height:4rem;border-radius:.6rem;background:#eef0f3 center/cover no-repeat;flex:none;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.75rem;text-align:center}
+.imgpick .prev.round{width:4.5rem;height:4.5rem;border-radius:50%}
+.imgpick label.btn{display:inline-block;border:1px solid var(--line);border-radius:.7rem;padding:.6rem .9rem;font-weight:500;background:#fff;cursor:pointer}
+.imgpick input{display:none}
+.list{display:grid;gap:.45rem;margin-top:.6rem}
+.list:empty{display:none}
+.item{display:flex;align-items:center;gap:.7rem;padding:.6rem .7rem;border:1px solid var(--line);border-radius:.8rem;background:#fff;text-align:left;width:100%}
+.item.old{opacity:.6}
+.item .thumb{width:3rem;height:3rem;border-radius:.55rem;object-fit:cover;flex:none;background:#eef0f3}
+.item .thumb.round{border-radius:50%}
+.item .ph{width:3rem;height:3rem;border-radius:50%;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted);flex:none}
+.dbox{width:3rem;height:3rem;flex:none;border-radius:.55rem;background:var(--accent-bg);color:var(--accent-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.dbox b{font-size:1.15rem}
+.dbox small{font-size:.62rem;text-transform:uppercase;font-weight:700;letter-spacing:.05em;margin-top:.1rem}
+.dbox.none{background:#eef0f3;color:var(--muted)}
+.item .t{flex:1;min-width:0;width:0;overflow:hidden;display:block}
+button.t{border:0;padding:0;background:none;text-align:left;font-weight:400}
+.item .t b{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t > span{display:block;font-size:.82rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t .star{color:var(--accent);font-weight:700}
+.item .mv{display:flex;flex-direction:column;gap:.2rem}
+.item .mv button{padding:.1rem .5rem;font-size:.8rem;line-height:1.2;border-radius:.4rem}
+.item .x{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.item .x.add{color:#a8740d;font-weight:600}
+.geo{display:none;align-items:center;gap:.5rem;padding:.6rem .75rem;border-radius:.7rem;background:var(--accent-bg);color:var(--accent-ink);font-weight:600;margin-bottom:.5rem}
+.geo.on{display:flex}
+.geo span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.geo button{padding:.2rem .6rem;font-size:.8rem}
+.mhead{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--muted);margin:.9rem 0 .1rem}
+.mhead:first-child{margin-top:.2rem}
+.item.today{border-color:var(--accent);background:var(--accent-bg)}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem}
+.chip{border-radius:2rem;padding:.5rem .9rem;font-size:.92rem;display:inline-flex;align-items:center;gap:.45rem}
+.chip.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.chip .dot{width:1.05rem;height:1.05rem;border-radius:50%;border:1px solid rgba(0,0,0,.15);flex:none}
+.seg{display:flex;background:#eef0f3;border-radius:.75rem;padding:.25rem;gap:.25rem}
+.seg button{flex:1;border:0;background:transparent;padding:.55rem}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.note{font-size:.85rem;color:var(--muted);margin-top:.5rem}
+.empty{color:var(--muted);font-size:.92rem;padding:.6rem 0}
+.layouts{display:grid;gap:.6rem}
+.lay{display:flex;gap:.8rem;align-items:center;text-align:left;padding:.6rem;border-radius:.9rem}
+.lay.on{border-color:var(--accent);background:var(--accent-bg);box-shadow:inset 0 0 0 1px var(--accent)}
+.lay b{display:block;font-size:1rem}
+.lay span{font-size:.84rem;color:var(--muted);font-weight:400;line-height:1.35;display:block}
+.pv{width:7.2rem;flex:none;aspect-ratio:16/9;border-radius:.45rem;overflow:hidden;position:relative;background:#0b1016}
+.pv-b{display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:.8fr 1.3fr;gap:6%;padding:7%}
+.pv-b i{background:#2a3442;border-radius:.15rem}
+.pv-r{background:radial-gradient(circle at 70% 35%,#e2a35a 0,#a85a3c 22%,#3d2a3a 48%,#162232 80%)}
+.pv-r i{position:absolute;background:rgba(255,255,255,.9);border-radius:.1rem;height:7%}
+.pv-map{background:radial-gradient(60% 50% at 40% 40%,#2a3442 0,#0b1016 70%)}
+.pv-map i{position:absolute;width:7%;aspect-ratio:1;border-radius:50%;background:#f5b544}
+.pv-map b{position:absolute;left:8%;top:28%;width:26%;aspect-ratio:1;border-radius:50%;border:2px solid #f5b544}
+.pv-m{display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8edf3;font-weight:200;font-size:1.15rem}
+.pv-m i{position:absolute;left:7%;right:7%;bottom:8%;height:12%;display:flex;gap:5%}
+.pv-m i:before,.pv-m i:after{content:"";flex:1;background:#2a3442;border-radius:.12rem}
+.pv-m i:after{flex:2.4}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.tg{display:flex;align-items:center;gap:.6rem;text-align:left;padding:.65rem .75rem}
+.tg .box{width:1.25rem;height:1.25rem;border-radius:.35rem;border:2px solid #b6bec9;flex:none;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff}
+.tg.on{border-color:var(--accent);background:var(--accent-bg)}
+.tg.on .box{background:var(--accent);border-color:var(--accent)}
+.upload{display:flex;align-items:center;justify-content:center;gap:.5rem;width:100%;padding:.9rem;border:2px dashed #cfd5de;border-radius:.9rem;background:#fafbfc;font-weight:600;cursor:pointer}
+.upload input{display:none}
+.bar{height:.4rem;background:#eef0f3;border-radius:1rem;overflow:hidden;margin-top:.7rem;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin-top:.8rem}
+.grid div{position:relative;aspect-ratio:1;border-radius:.55rem;overflow:hidden;background:#eef0f3}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid button{position:absolute;top:.3rem;right:.3rem;width:1.8rem;height:1.8rem;padding:0;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;border:0;font-size:1rem;line-height:1}
+details summary{cursor:pointer;color:var(--muted);font-size:.88rem;margin-top:.8rem}
+details.more summary{margin:0 0 .7rem;font-weight:500}
+.saved{position:fixed;left:50%;bottom:calc(1.2rem + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(150%);background:#14181f;color:#fff;padding:.7rem 1.2rem;border-radius:2rem;font-size:.92rem;font-weight:500;transition:transform .3s;z-index:5;white-space:nowrap}
+.saved.show{transform:translateX(-50%) translateY(0)}
+.saved.err{background:var(--bad)}
+.blocked{padding:2rem 1.2rem;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="hTitle">MyChurch</h1>
+  <p>Tudo o que você mudar aqui aparece na TV na hora.</p>
+  <div class="status" id="status"><i></i><span>Conectando à TV…</span></div>
+</header>
+<div class="tabbar"><nav class="tabs" id="tabs">
+  <button data-tab="avisos" class="on">Avisos</button>
+  <button data-tab="miss">Missionários</button>
+  <button data-tab="aniv">Aniversários</button>
+  <button data-tab="fotos">Fotos</button>
+  <button data-tab="visual">Visual</button>
+  <button data-tab="geral">Igreja</button>
+</nav></div>
+
+<main id="app">
+  <!-- ======================= Avisos ======================= -->
+  <div class="tab on" data-tab="avisos">
+    <section class="card form" id="avForm" hidden>
+      <h2 id="avFormTitle">Novo aviso</h2>
+      <div class="help">Só o título é obrigatório.</div>
+      <div class="field"><label for="avT">Título</label><input type="text" id="avT" maxlength="90" placeholder="Ex.: Culto de Santa Ceia"></div>
+      <div class="field"><label for="avX">Texto</label><textarea id="avX" maxlength="600" placeholder="Detalhes do aviso"></textarea></div>
+      <div class="two">
+        <div class="field"><label for="avD">Data do evento</label><input type="date" id="avD"></div>
+        <div class="field"><label for="avH">Hora</label><input type="time" id="avH"></div>
+      </div>
+      <div class="field"><label for="avL">Local</label><input type="text" id="avL" maxlength="60" placeholder="Ex.: Templo principal"></div>
+      <div class="field">
+        <label>Cartaz ou imagem (opcional)</label>
+        <div class="imgpick"><div class="prev" id="avImgPrev">sem imagem</div>
+          <div><label class="btn">Escolher imagem<input type="file" id="avImgFile" accept="image/*"></label>
+          <div><button type="button" id="avImgRm" style="margin-top:.4rem;padding:.35rem .7rem;font-size:.85rem" hidden>Remover imagem</button></div></div></div>
+      </div>
+      <div class="field"><button type="button" class="check" id="avDest"><span class="box"></span><span>Destaque<small>Aparece primeiro e com a etiqueta “Destaque”</small></span></button></div>
+      <details class="more" id="avMore">
+        <summary>Quando o aviso aparece na TV</summary>
+        <div class="two">
+          <div class="field"><label for="avDe">A partir de</label><input type="date" id="avDe"></div>
+          <div class="field"><label for="avAte">Até</label><input type="date" id="avAte"></div>
+        </div>
+        <div class="hint note" style="margin-top:0">Sem “até”, o aviso sai sozinho depois do dia do evento. Sem data nenhuma, fica até você apagar.</div>
+      </details>
+      <div class="actions"><button class="danger" id="avDel" hidden>Apagar</button><span class="grow"></span><button id="avCancel">Cancelar</button><button class="primary" id="avSave">Salvar</button></div>
+    </section>
+
+    <section class="card" id="avListCard">
+      <div class="head"><h2>Avisos</h2><button class="add" id="avNew">＋ Novo aviso</button></div>
+      <div class="list" id="avList"></div>
+      <div id="avOldBox"></div>
+    </section>
+    <section class="card">
+      <h2>Tempo de cada slide na TV</h2>
+      <div class="seg" id="tempo" style="margin-top:.6rem"></div>
+    </section>
+  </div>
+
+  <!-- ======================= Missionários ======================= -->
+  <div class="tab" data-tab="miss">
+    <section class="card form" id="msForm" hidden>
+      <h2 id="msFormTitle">Novo missionário</h2>
+      <div class="help">Pode ser uma pessoa, um casal ou uma família.</div>
+      <div class="field">
+        <div class="imgpick"><div class="prev round" id="msImgPrev">foto</div>
+          <div><label class="btn">Escolher foto<input type="file" id="msImgFile" accept="image/*"></label>
+          <div><button type="button" id="msImgRm" style="margin-top:.4rem;padding:.35rem .7rem;font-size:.85rem" hidden>Remover foto</button></div></div></div>
+      </div>
+      <div class="field"><label for="msN">Nome</label><input type="text" id="msN" maxlength="60" placeholder="Ex.: Pr. João e Maria Silva"></div>
+      <div class="field"><label for="msQ">Onde está (cidade do campo)</label>
+        <div class="geo" id="msGeo"></div>
+        <div class="row"><input type="text" id="msQ" maxlength="60" placeholder="Ex.: Maputo" enterkeyhint="search"><button type="button" id="msQBtn">Buscar</button></div>
+        <div class="list" id="msQList"></div>
+        <div class="hint">Escolha na lista para o mapa dar zoom no lugar certo.</div></div>
+      <div class="field"><label for="msO">Missão ou agência (opcional)</label><input type="text" id="msO" maxlength="60" placeholder="Ex.: JMM, Missão Horizontes"></div>
+      <div class="actions"><button class="danger" id="msDel" hidden>Apagar</button><span class="grow"></span><button id="msCancel">Cancelar</button><button class="primary" id="msSave">Salvar</button></div>
+    </section>
+
+    <section class="card" id="msListCard">
+      <div class="head"><h2>Missionários</h2><button class="add" id="msNew">＋ Novo</button></div>
+      <div class="help">Na TV o mapa dá zoom em cada um, nesta ordem.</div>
+      <div class="list" id="msList"></div>
+    </section>
+  </div>
+
+  <!-- ======================= Aniversários ======================= -->
+  <div class="tab" data-tab="aniv">
+    <section class="card form" id="anForm" hidden>
+      <h2 id="anFormTitle">Novo aniversariante</h2>
+      <div class="field">
+        <div class="imgpick"><div class="prev round" id="anImgPrev">foto</div>
+          <div><label class="btn">Escolher foto (opcional)<input type="file" id="anImgFile" accept="image/*"></label>
+          <div><button type="button" id="anImgRm" style="margin-top:.4rem;padding:.35rem .7rem;font-size:.85rem" hidden>Remover foto</button></div></div></div>
+      </div>
+      <div class="field"><label for="anN">Nome</label><input type="text" id="anN" maxlength="50" placeholder="Ex.: Maria Oliveira"></div>
+      <div class="field"><label for="anD">Dia e mês</label><input type="text" inputmode="numeric" id="anD" maxlength="5" placeholder="dd/mm"></div>
+      <div class="actions"><button class="danger" id="anDel" hidden>Apagar</button><span class="grow"></span><button id="anCancel">Cancelar</button><button class="primary" id="anSave">Salvar</button></div>
+    </section>
+
+    <section class="card" id="anListCard">
+      <div class="head"><h2>Aniversariantes</h2><button class="add" id="anNew">＋ Novo</button></div>
+      <details id="anBulkBox" style="margin-bottom:.6rem">
+        <summary style="margin-top:0">Adicionar vários de uma vez</summary>
+        <div class="note">Um por linha, com o dia e o mês no final. Ex.:<br>Maria Oliveira 12/03<br>João Pereira - 05/11</div>
+        <textarea id="anBulk" style="margin-top:.5rem" placeholder="Cole a lista aqui"></textarea>
+        <div class="row" style="margin-top:.5rem;justify-content:flex-end"><button class="primary" id="anBulkSave">Adicionar lista</button></div>
+      </details>
+      <div class="list" id="anList"></div>
+    </section>
+    <section class="card">
+      <h2>Mostrar na TV</h2>
+      <div class="seg" id="anPer" style="margin-top:.6rem"><button data-v="mes">Do mês</button><button data-v="semana">Da semana</button></div>
+      <div class="note">O slide mostra quem faz aniversário no mês (ou na semana) atual. Quem faz aniversário hoje aparece em destaque.</div>
+    </section>
+  </div>
+
+  <!-- ======================= Fotos ======================= -->
+  <div class="tab" data-tab="fotos">
+    <section class="card">
+      <h2>Fotos da igreja</h2>
+      <div class="help">Elas passam no quadro de fotos ou em tela cheia (layout porta-retratos). São reduzidas para o tamanho da TV antes de enviar.</div>
+      <label class="upload">＋ Enviar fotos<input type="file" id="files" accept="image/*" multiple></label>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="note" id="upMsg"></div>
+      <div class="grid" id="grid"></div>
+      <details id="driveBox">
+        <summary>Usar uma pasta do Google Drive (opcional)</summary>
+        <div class="note">Crie uma pasta no Drive, compartilhe como “Qualquer pessoa com o link” e cole o link aqui. As fotos da pasta aparecem junto com as enviadas.</div>
+        <div class="row" style="margin-top:.6rem"><input type="url" id="drive" placeholder="Link da pasta do Drive"><button id="driveSave">Salvar</button></div>
+        <div class="row" style="margin-top:.5rem"><input type="text" id="driveKey" placeholder="Chave da API (só se a pasta não carregar)"><button id="driveKeySave">Salvar</button></div>
+        <div class="note" id="driveCur"></div>
+      </details>
+    </section>
+  </div>
+
+  <!-- ======================= Visual ======================= -->
+  <div class="tab" data-tab="visual">
+    <section class="card">
+      <h2>Layout</h2>
+      <div class="help">Como as informações ficam organizadas na TV.</div>
+      <div class="layouts" id="layouts"></div>
+    </section>
+    <section class="card">
+      <h2>O que aparece na tela</h2>
+      <div class="toggles" id="show"></div>
+      <div class="note" id="showNote"></div>
+    </section>
+    <section class="card">
+      <h2>Tema</h2>
+      <div class="chips" id="themes"></div>
+      <h2 style="margin-top:1.1rem">Cor de destaque</h2>
+      <div class="chips" id="accents" style="margin-top:.5rem"></div>
+      <h2 style="margin-top:1.1rem">Fundo</h2>
+      <div class="seg" id="bgs" style="margin-top:.5rem"></div>
+      <div class="note" id="bgNote"></div>
+    </section>
+  </div>
+
+  <!-- ======================= Igreja ======================= -->
+  <div class="tab" data-tab="geral">
+    <section class="card">
+      <h2>Nome da igreja</h2>
+      <div class="help">Aparece junto do relógio.</div>
+      <div class="row"><input type="text" id="church" maxlength="60" placeholder="Ex.: Igreja Batista Central"><button id="churchSave">Salvar</button></div>
+    </section>
+    <section class="card">
+      <h2>Cidade</h2>
+      <div class="help">Usada na previsão do tempo.</div>
+      <div class="cur" id="cityCur"></div>
+      <div class="row"><input type="text" id="cityQ" placeholder="Buscar cidade" enterkeyhint="search"><button id="cityBtn">Buscar</button></div>
+      <div class="list" id="cityList"></div>
+    </section>
+    <section class="card">
+      <h2>Escurecer a tela à noite</h2>
+      <div class="help">Das 23h às 6h.</div>
+      <div class="seg" id="night"><button data-v="1">Ligado</button><button data-v="0">Desligado</button></div>
+    </section>
+  </div>
+</main>
+
+<div class="saved" id="saved"></div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function each(sel, fn){ [].forEach.call(document.querySelectorAll(sel), fn); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var K = (location.search.match(/[?&]k=([^&]+)/) || [])[1] || "";
+function api(path){ return path + (path.indexOf("?") < 0 ? "?" : "&") + "k=" + encodeURIComponent(K); }
+function mediaSrc(name){ return name ? api("/media/" + encodeURIComponent(name)) : ""; }
+
+var LAYOUTS = {
+  mapa:    ["Mapa", "Mapa-múndi com zoom em cada missionário. Os avisos aparecem entre eles.", '<div class="pv pv-map"><i style="left:58%;top:40%"></i><i style="left:78%;top:30%"></i><b></b></div>'],
+  blocos:  ["Blocos", "Tudo em quadros: avisos, missionários, agenda, fotos, hora e tempo.", '<div class="pv pv-b"><i></i><i></i><i></i><i></i><i></i><i></i></div>'],
+  retrato: ["Porta-retratos", "Fotos da igreja em tela cheia, com avisos, missionários e agenda por cima.", '<div class="pv pv-r"><i style="left:6%;top:9%;width:26%;height:13%"></i><i style="right:6%;top:9%;width:16%"></i><i style="left:6%;bottom:16%;width:46%;height:9%"></i><i style="right:6%;bottom:9%;width:22%"></i></div>'],
+  minimal: ["Minimalista", "Relógio grande e as informações numa linha.", '<div class="pv pv-m">19:30<i></i></div>']
+};
+var WIDGETS = [["miss", "Missionários"], ["avisos", "Avisos"], ["aniv", "Aniversariantes"], ["agenda", "Próximos eventos"], ["clock", "Relógio e data"], ["weather", "Tempo"], ["photos", "Fotos"]];
+var THEMES = { grafite: ["Grafite", "#131a22"], preto: ["Preto", "#000"], noite: ["Azul-noite", "#111c31"], floresta: ["Floresta", "#111f1a"], vinho: ["Vinho", "#211219"], claro: ["Claro", "#fff"] };
+var ACCENTS = { ambar: ["Âmbar", "#f5b544"], azul: ["Azul", "#5aa9ff"], verde: ["Verde", "#43c98a"], rosa: ["Rosa", "#ff7aa8"], roxo: ["Roxo", "#a98bff"], coral: ["Coral", "#ff8a5c"] };
+var BGS = { solido: "Cor sólida", gradiente: "Gradiente", fotos: "Fotos" };
+var SHOW_DEF = { clock: true, weather: true, agenda: true, avisos: true, miss: true, aniv: true, photos: true };
+var TEMPOS = [8, 12, 20, 30];
+var S = null;
+
+function status(cls, text){ var el = $("#status"); el.className = "status " + cls; el.querySelector("span").textContent = text; }
+function flash(msg, err){
+  var el = $("#saved"); el.textContent = msg; el.className = "saved show" + (err ? " err" : "");
+  clearTimeout(flash._t); flash._t = setTimeout(function(){ el.className = "saved" + (err ? " err" : ""); }, 2200);
+}
+function fail(e){
+  if (e && e.code === 403){
+    $("#app").innerHTML = '<div class="blocked">Este link não vale mais.<br>Aperte <b>OK</b> no controle da TV e leia o QR code de novo.</div>';
+    status("off", "Código inválido"); return;
+  }
+  status("off", "Não encontrei a TV"); flash("Não encontrei a TV. Confira o Wi-Fi e se o app está aberto.", true);
+}
+function req(method, path, body, type){
+  return fetch(api(path), { method: method, body: body, headers: type ? { "Content-Type": type } : {} }).then(function(r){
+    if (r.status === 403){ var e = new Error("403"); e.code = 403; throw e; }
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  });
+}
+function normalize(s){
+  s = s || {};
+  s.avisos = Array.isArray(s.avisos) ? s.avisos : [];
+  s.missionarios = Array.isArray(s.missionarios) ? s.missionarios : [];
+  s.aniversariantes = Array.isArray(s.aniversariantes) ? s.aniversariantes : [];
+  s.aniversariantes.forEach(function(p){ if (!p.id) p.id = newId(); });
+  if (s.anivPeriodo !== "semana") s.anivPeriodo = "mes";
+  s.show = Object.assign({}, SHOW_DEF, s.show || {});
+  if (!LAYOUTS[s.layout]) s.layout = "mapa";
+  if (!THEMES[s.theme]) s.theme = "grafite";
+  if (!ACCENTS[s.accent]) s.accent = "ambar";
+  if (!BGS[s.bg]) s.bg = "solido";
+  if (!(+s.tempo >= 5)) s.tempo = 12;
+  if (!s.city) s.city = { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 };
+  s.avisos.forEach(function(a){ if (!a.id) a.id = newId(); });
+  s.missionarios.forEach(function(m){ if (!m.id) m.id = newId(); });
+  return s;
+}
+function save(msg){
+  return req("POST", "/api/settings", JSON.stringify(S), "application/json").then(function(){
+    status("on", "Conectado à TV"); flash(msg || "Salvo na TV ✓");
+  }).catch(fail);
+}
+/* Busca a versão mais nova da TV antes de mudar (alguém pode ter mexido pelo controle) */
+function mutate(fn, msg){
+  return req("GET", "/api/settings").then(function(s){
+    S = normalize(s); fn(S); render();
+    return save(msg);
+  }).catch(fail);
+}
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+/* ---------- datas ---------- */
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function todayStr(){ var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function parseYmd(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function monShort(d){ return new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(d).replace(".", ""); }
+function wk(d){ return new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(d).replace(".", ""); }
+function hora(h){ var m = /^(\d{1,2}):(\d{2})/.exec(h || ""); if (!m) return ""; return +m[1] + "h" + (m[2] === "00" ? "" : m[2]); }
+function ativo(a, t){
+  if (a.de && a.de > t) return false;
+  if (a.ate) return a.ate >= t;
+  if (a.data) return a.data >= t;
+  return true;
+}
+function vencido(a, t){ return !ativo(a, t) && !(a.de && a.de > t); }
+function avisoSub(a, t){
+  var d = parseYmd(a.data), parts = [];
+  if (d) parts.push(wk(d) + " " + pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + (a.hora ? " · " + hora(a.hora) : ""));
+  if (a.local) parts.push(a.local);
+  if (a.de && a.de > t){ var x = parseYmd(a.de); parts.unshift("Aparece a partir de " + pad(x.getDate()) + "/" + pad(x.getMonth() + 1)); }
+  else if (vencido(a, t)) parts.unshift("Vencido");
+  else if (a.ate){ var y = parseYmd(a.ate); parts.push("até " + pad(y.getDate()) + "/" + pad(y.getMonth() + 1)); }
+  if (!parts.length) parts.push(a.texto ? a.texto : "Sem data · fica até você apagar");
+  return parts.join(" · ");
+}
+
+/* ---------- abas ---------- */
+each("#tabs button", function(b){
+  b.onclick = function(){
+    var t = b.getAttribute("data-tab");
+    each("#tabs button", function(x){ x.classList.toggle("on", x === b); });
+    each("main .tab", function(x){ x.classList.toggle("on", x.getAttribute("data-tab") === t); });
+    window.scrollTo(0, 0);
+    if (t === "fotos") loadPhotos().catch(function(){});
+  };
+});
+
+/* ---------- render ---------- */
+function initials(n){ return esc(String(n || "?").trim().split(/\s+/).filter(function(w){ return w.length > 2 || /^[A-ZÀ-Ú]/.test(w); }).slice(0, 2).map(function(w){ return w.charAt(0); }).join("").toUpperCase() || "?"); }
+function moveBtns(kind, i, n){
+  return '<span class="mv"><button data-mv="' + kind + ':' + i + ':-1"' + (i === 0 ? " disabled" : "") + ' aria-label="Subir">▲</button><button data-mv="' + kind + ':' + i + ':1"' + (i === n - 1 ? " disabled" : "") + ' aria-label="Descer">▼</button></span>';
+}
+function avisoRow(a, i, n, t, old){
+  var d = parseYmd(a.data);
+  var lead = a.img ? '<img class="thumb" src="' + esc(mediaSrc(a.img)) + '" alt="">'
+    : d ? '<span class="dbox"><b>' + d.getDate() + '</b><small>' + esc(monShort(d)) + '</small></span>' : '<span class="dbox none"><b>•</b></span>';
+  return '<div class="item' + (old ? " old" : "") + '">' + lead +
+    '<button class="t" data-edav="' + esc(a.id) + '"><b>' + (a.destaque ? '<span class="star">★ </span>' : "") + esc(a.titulo || "(só imagem)") + '</b><span>' + esc(avisoSub(a, t)) + '</span></button>' +
+    (old ? "" : moveBtns("av", i, n)) + '</div>';
+}
+function render(){
+  var t = todayStr();
+  if (S.igreja) $("#hTitle").textContent = S.igreja;
+
+  /* avisos */
+  var cur = [], old = [];
+  S.avisos.forEach(function(a, i){ (vencido(a, t) ? old : cur).push({ a: a, i: i }); });
+  $("#avList").innerHTML = cur.length ? cur.map(function(x, j){ return avisoRow(x.a, j, cur.length, t, false); }).join("")
+    : '<div class="empty">Nenhum aviso. Toque em <b>Novo aviso</b> para começar.</div>';
+  $("#avOldBox").innerHTML = old.length ? '<details style="margin-top:.6rem"><summary>Vencidos (' + old.length + ')</summary><div class="list">' +
+    old.map(function(x){ return avisoRow(x.a, 0, 0, t, true); }).join("") + '</div><button class="danger" id="avPurge" style="margin-top:.6rem">Apagar todos os vencidos</button></details>' : "";
+  if ($("#avPurge")) $("#avPurge").onclick = function(){
+    if (!confirm("Apagar " + old.length + " aviso(s) vencido(s)?")) return;
+    var imgs = old.map(function(x){ return x.a.img; }).filter(Boolean);
+    mutate(function(s){ var tt = todayStr(); s.avisos = s.avisos.filter(function(a){ return !vencido(a, tt); }); }, "Vencidos apagados").then(function(){ imgs.forEach(delMedia); });
+  };
+  each("[data-edav]", function(b){ b.onclick = function(){ openAviso(b.getAttribute("data-edav")); }; });
+  $("#tempo").innerHTML = TEMPOS.map(function(x){ return '<button data-tempo="' + x + '" class="' + (+S.tempo === x ? "on" : "") + '">' + x + " s</button>"; }).join("");
+  each("[data-tempo]", function(b){ b.onclick = function(){ var v = +b.getAttribute("data-tempo"); mutate(function(s){ s.tempo = v; }, "Cada aviso: " + v + " segundos"); }; });
+
+  /* missionários */
+  var ms = S.missionarios;
+  $("#msList").innerHTML = ms.length ? ms.map(function(m, i){
+    var pic = m.foto ? '<img class="thumb round" src="' + esc(mediaSrc(m.foto)) + '" alt="">' : '<span class="ph">' + initials(m.nome) + '</span>';
+    return '<div class="item">' + pic + '<button class="t" data-edms="' + esc(m.id) + '"><b>' + esc(m.nome) + '</b><span>' +
+      esc([m.campo, m.org].filter(Boolean).join(" · ") || "Toque para completar") + '</span></button>' + moveBtns("ms", i, ms.length) + '</div>';
+  }).join("") : '<div class="empty">Nenhum missionário. Toque em <b>Novo</b>.</div>';
+  each("[data-edms]", function(b){ b.onclick = function(){ openMiss(b.getAttribute("data-edms")); }; });
+
+  each("[data-mv]", function(b){
+    b.onclick = function(){
+      var p = b.getAttribute("data-mv").split(":"), kind = p[0], i = +p[1], d = +p[2];
+      var id = kind === "ms" ? S.missionarios[i].id : cur[i].a.id;
+      mutate(function(s){
+        var arr = kind === "ms" ? s.missionarios : s.avisos;
+        if (kind === "ms"){
+          var from = arr.findIndex(function(x){ return x.id === id; }), to = from + d;
+          if (from < 0 || to < 0 || to >= arr.length) return;
+          arr.splice(to, 0, arr.splice(from, 1)[0]);
+        } else {
+          /* entre os avisos não vencidos, troca de lugar com o vizinho */
+          var tt = todayStr(), vis = arr.map(function(a, k){ return { a: a, k: k }; }).filter(function(x){ return !vencido(x.a, tt); });
+          var pos = vis.findIndex(function(x){ return x.a.id === id; }), other = vis[pos + d];
+          if (pos < 0 || !other) return;
+          var k1 = vis[pos].k, k2 = other.k, tmp = arr[k1]; arr[k1] = arr[k2]; arr[k2] = tmp;
+        }
+      }, "Ordem salva");
+    };
+  });
+
+  /* aniversariantes */
+  var MES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+  var cm = new Date().getMonth() + 1, mk = function(m){ return (+m - cm + 12) % 12; };
+  var al = S.aniversariantes.slice().sort(function(a, b){ var x = a.dia.split("/"), y = b.dia.split("/"); return (mk(x[1]) - mk(y[1])) || (+x[0] - +y[0]) || a.nome.localeCompare(b.nome); });
+  var now = new Date(), lastM = -1, ah = "";
+  al.forEach(function(p){
+    var x = p.dia.split("/"), mm = +x[1] - 1, today = +x[0] === now.getDate() && mm === now.getMonth();
+    if (mm !== lastM){ ah += '<div class="mhead">' + MES[mm] + "</div>"; lastM = mm; }
+    var pic = p.foto ? '<img class="thumb round" src="' + esc(mediaSrc(p.foto)) + '" alt="">' : '<span class="ph">' + initials(p.nome) + '</span>';
+    ah += '<div class="item' + (today ? " today" : "") + '">' + pic + '<button class="t" data-edan="' + esc(p.id) + '"><b>' + esc(p.nome) + '</b><span>' + (today ? "Hoje! · " : "") + "dia " + esc(p.dia) + '</span></button></div>';
+  });
+  $("#anList").innerHTML = ah || '<div class="empty">Ninguém cadastrado. Toque em <b>Novo</b> ou cole uma lista.</div>';
+  each("[data-edan]", function(b){ b.onclick = function(){ openAniv(b.getAttribute("data-edan")); }; });
+  each("#anPer button", function(b){ b.className = b.getAttribute("data-v") === S.anivPeriodo ? "on" : ""; });
+
+  /* visual */
+  $("#layouts").innerHTML = Object.keys(LAYOUTS).map(function(k){
+    var l = LAYOUTS[k];
+    return '<button class="lay' + (S.layout === k ? " on" : "") + '" data-lay="' + k + '">' + l[2] + '<span><b>' + l[0] + '</b><span>' + l[1] + '</span></span></button>';
+  }).join("");
+  each("[data-lay]", function(b){ b.onclick = function(){ var v = b.getAttribute("data-lay"); mutate(function(s){ s.layout = v; }, "Layout: " + LAYOUTS[v][0]); }; });
+  $("#show").innerHTML = WIDGETS.map(function(w){
+    var on = !!S.show[w[0]];
+    return '<button class="tg' + (on ? " on" : "") + '" data-show="' + w[0] + '"><span class="box">' + (on ? "✓" : "") + "</span>" + w[1] + "</button>";
+  }).join("");
+  each("[data-show]", function(b){ b.onclick = function(){ var k = b.getAttribute("data-show"); mutate(function(s){ s.show[k] = !s.show[k]; }); }; });
+  $("#showNote").textContent = S.layout === "mapa" ? "No layout Mapa valem Missionários, Avisos, Aniversariantes e Relógio. Ligue só o que quiser mostrar." : S.layout === "retrato" ? "No porta-retratos as fotos sempre ficam no fundo." : S.layout === "minimal" ? "No minimalista as fotos aparecem só com o fundo “Fotos”." : "";
+  $("#themes").innerHTML = Object.keys(THEMES).map(function(k){
+    return '<button class="chip' + (S.theme === k ? " on" : "") + '" data-theme="' + k + '"><span class="dot" style="background:' + THEMES[k][1] + '"></span>' + THEMES[k][0] + "</button>";
+  }).join("");
+  each("[data-theme]", function(b){ b.onclick = function(){ var v = b.getAttribute("data-theme"); mutate(function(s){ s.theme = v; }, "Tema: " + THEMES[v][0]); }; });
+  $("#accents").innerHTML = Object.keys(ACCENTS).map(function(k){
+    return '<button class="chip' + (S.accent === k ? " on" : "") + '" data-accent="' + k + '"><span class="dot" style="background:' + ACCENTS[k][1] + '"></span>' + ACCENTS[k][0] + "</button>";
+  }).join("");
+  each("[data-accent]", function(b){ b.onclick = function(){ var v = b.getAttribute("data-accent"); mutate(function(s){ s.accent = v; }, "Cor: " + ACCENTS[v][0]); }; });
+  $("#bgs").innerHTML = Object.keys(BGS).map(function(k){ return '<button class="' + (S.bg === k ? "on" : "") + '" data-bg="' + k + '">' + BGS[k] + "</button>"; }).join("");
+  each("[data-bg]", function(b){ b.onclick = function(){ var v = b.getAttribute("data-bg"); mutate(function(s){ s.bg = v; }, "Fundo: " + BGS[v]); }; });
+  $("#bgNote").textContent = S.layout === "retrato" ? "No porta-retratos o fundo é sempre a foto." : "";
+
+  /* igreja */
+  if (document.activeElement !== $("#church")) $("#church").value = S.igreja || "";
+  $("#cityCur").textContent = S.city ? S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "") : "—";
+  seg("#night", S.night !== false);
+
+  /* fotos */
+  $("#driveCur").textContent = S.driveFolder ? "Pasta configurada" + (S.driveKey ? " (com chave)" : "") + "." : "";
+  if (S.driveFolder) $("#driveBox").open = true;
+}
+function seg(sel, on){
+  var bs = document.querySelectorAll(sel + " button");
+  bs[0].className = on ? "on" : ""; bs[1].className = on ? "" : "on";
+}
+function bindSeg(sel, key){
+  each(sel + " button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v") === "1"; mutate(function(s){ s[key] = v; }); }; });
+}
+
+/* ---------- imagens (cartaz e foto do missionário) ---------- */
+function shrink(file, max){
+  return new Promise(function(resolve, reject){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(function(b){ b ? resolve(b) : reject(new Error("blob")); }, "image/jpeg", 0.86);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("img")); };
+    img.src = url;
+  });
+}
+function uploadMedia(file, max){
+  var name = (file.name || "imagem").replace(/\.[^.]+$/, "") + ".jpg";
+  return shrink(file, max).then(function(blob){ return req("POST", "/api/media?name=" + encodeURIComponent(name), blob, "image/jpeg"); }).then(function(r){ return r.name; });
+}
+function delMedia(name){ if (name) req("POST", "/api/media/delete?name=" + encodeURIComponent(name)).catch(function(){}); }
+/* Controla a imagem de um formulário: só apaga a antiga depois de salvar; descarta as novas se cancelar. */
+function ImgSlot(prevSel, fileSel, rmSel, max, emptyText){
+  var self = { orig: null, cur: null, fresh: [] };
+  function show(){
+    var p = $(prevSel);
+    if (self.cur){ p.style.backgroundImage = 'url("' + mediaSrc(self.cur) + '")'; p.textContent = ""; }
+    else { p.style.backgroundImage = ""; p.textContent = emptyText; }
+    $(rmSel).hidden = !self.cur;
+  }
+  self.reset = function(name){ self.orig = name || null; self.cur = self.orig; self.fresh = []; show(); };
+  self.cancel = function(){ self.fresh.forEach(delMedia); self.fresh = []; };
+  self.commit = function(){ self.fresh.forEach(function(n){ if (n !== self.cur) delMedia(n); }); if (self.orig && self.orig !== self.cur) delMedia(self.orig); self.fresh = []; self.orig = self.cur; };
+  $(fileSel).onchange = function(){
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    var p = $(prevSel); p.textContent = "enviando…"; p.style.backgroundImage = "";
+    uploadMedia(f, max).then(function(n){ self.fresh.push(n); self.cur = n; show(); }).catch(function(e){ show(); e && e.code === 403 ? fail(e) : flash("Não consegui enviar a imagem", true); });
+  };
+  $(rmSel).onclick = function(){ self.cur = null; show(); };
+  return self;
+}
+
+/* ---------- formulário de aviso ---------- */
+var avImg = ImgSlot("#avImgPrev", "#avImgFile", "#avImgRm", 1600, "sem imagem"), avEditing = null, avDest = false;
+function setDest(on){ avDest = on; $("#avDest").classList.toggle("on", on); $("#avDest .box").textContent = on ? "✓" : ""; }
+$("#avDest").onclick = function(){ setDest(!avDest); };
+function openAviso(id){
+  closeMiss(); closeAniv();
+  var a = id ? S.avisos.filter(function(x){ return x.id === id; })[0] : null;
+  avEditing = a ? a.id : null;
+  $("#avFormTitle").textContent = a ? "Editar aviso" : "Novo aviso";
+  $("#avT").value = a ? a.titulo || "" : ""; $("#avX").value = a ? a.texto || "" : "";
+  $("#avD").value = a ? a.data || "" : ""; $("#avH").value = a ? a.hora || "" : "";
+  $("#avL").value = a ? a.local || "" : "";
+  $("#avDe").value = a ? a.de || "" : ""; $("#avAte").value = a ? a.ate || "" : "";
+  $("#avMore").open = !!(a && (a.de || a.ate));
+  setDest(!!(a && a.destaque));
+  avImg.reset(a ? a.img : null);
+  $("#avDel").hidden = !a;
+  $("#avForm").hidden = false; $("#avListCard").hidden = true;
+  window.scrollTo(0, 0); if (!a) $("#avT").focus();
+}
+function closeAviso(){ $("#avForm").hidden = true; $("#avListCard").hidden = false; avEditing = null; }
+$("#avNew").onclick = function(){ openAviso(null); };
+$("#avCancel").onclick = function(){ avImg.cancel(); closeAviso(); };
+$("#avSave").onclick = function(){
+  var a = {
+    id: avEditing || newId(), titulo: $("#avT").value.trim(), texto: $("#avX").value.trim(),
+    data: $("#avD").value, hora: $("#avH").value, local: $("#avL").value.trim(),
+    de: $("#avDe").value, ate: $("#avAte").value, destaque: avDest, img: avImg.cur || ""
+  };
+  if (!a.titulo && !a.img){ flash("Escreva um título", true); $("#avT").focus(); return; }
+  if (a.de && a.ate && a.de > a.ate){ flash("“A partir de” está depois de “Até”", true); return; }
+  Object.keys(a).forEach(function(k){ if (a[k] === "" ) delete a[k]; });
+  if (!a.destaque) delete a.destaque;
+  var editing = avEditing, t = todayStr();
+  $("#avSave").disabled = true;
+  mutate(function(s){
+    var i = s.avisos.findIndex(function(x){ return x.id === a.id; });
+    if (i >= 0) s.avisos[i] = a; else s.avisos.push(a);
+  }, editing ? "Aviso salvo ✓" : (ativo(a, t) ? "Aviso na TV ✓" : "Aviso salvo (fora do período)")).then(function(){
+    avImg.commit(); closeAviso();
+  }).then(function(){ $("#avSave").disabled = false; });
+};
+$("#avDel").onclick = function(){
+  if (!avEditing || !confirm("Apagar este aviso?")) return;
+  var id = avEditing, img = avImg.orig;
+  mutate(function(s){ s.avisos = s.avisos.filter(function(x){ return x.id !== id; }); }, "Aviso apagado").then(function(){
+    avImg.cancel(); delMedia(img); if (avImg.cur && avImg.cur !== img) delMedia(avImg.cur); closeAviso();
+  });
+};
+
+/* ---------- formulário de missionário ---------- */
+var msImg = ImgSlot("#msImgPrev", "#msImgFile", "#msImgRm", 800, "foto"), msEditing = null, msPlace = null;
+function showPlace(){
+  var g = $("#msGeo");
+  g.classList.toggle("on", !!msPlace);
+  g.innerHTML = msPlace ? "<span>📍 " + esc(msPlace.campo) + (msPlace.lat != null ? "" : " (fora do mapa)") + '</span><button type="button" id="msGeoRm">Trocar</button>' : "";
+  if (msPlace) $("#msGeoRm").onclick = function(){ msPlace = null; showPlace(); $("#msQ").focus(); };
+}
+function searchPlace(){
+  var q = $("#msQ").value.trim(), box = $("#msQList"); if (!q) return;
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+    var list = d.results || [];
+    box.innerHTML = list.map(function(r, i){
+      return '<button type="button" class="item" data-pl="' + i + '"><span class="t"><b>' + esc(r.name) + '</b><span>' + esc([r.admin1, r.country].filter(Boolean).join(" · ")) + '</span></span><span class="x add">Escolher</span></button>';
+    }).join("") + '<button type="button" class="item" data-pl="-1"><span class="t"><b>Usar “' + esc(q) + '” sem mapa</b><span>' + (list.length ? "Se não achou o lugar certo" : "Não encontrei esse lugar") + '</span></span></button>';
+    each("#msQList [data-pl]", function(b){
+      b.onclick = function(){
+        var i = +b.getAttribute("data-pl"), r = list[i];
+        msPlace = r ? { campo: r.name + (r.country ? ", " + r.country : ""), lat: +r.latitude.toFixed(4), lon: +r.longitude.toFixed(4) } : { campo: q, lat: null, lon: null };
+        box.innerHTML = ""; $("#msQ").value = ""; showPlace();
+      };
+    });
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora. Confira a internet do celular.</div>'; });
+}
+$("#msQBtn").onclick = searchPlace;
+$("#msQ").onkeydown = function(e){ if (e.key === "Enter"){ e.preventDefault(); searchPlace(); } };
+function openMiss(id){
+  closeAviso();
+  var m = id ? S.missionarios.filter(function(x){ return x.id === id; })[0] : null;
+  msEditing = m ? m.id : null;
+  $("#msFormTitle").textContent = m ? "Editar missionário" : "Novo missionário";
+  $("#msN").value = m ? m.nome || "" : "";
+  $("#msO").value = m ? m.org || "" : "";
+  msPlace = m && m.campo ? { campo: m.campo, lat: m.lat != null ? m.lat : null, lon: m.lon != null ? m.lon : null } : null;
+  $("#msQ").value = ""; $("#msQList").innerHTML = ""; showPlace();
+  msImg.reset(m ? m.foto : null);
+  $("#msDel").hidden = !m;
+  $("#msForm").hidden = false; $("#msListCard").hidden = true;
+  window.scrollTo(0, 0); if (!m) $("#msN").focus();
+}
+function closeMiss(){ $("#msForm").hidden = true; $("#msListCard").hidden = false; msEditing = null; }
+$("#msNew").onclick = function(){ openMiss(null); };
+$("#msCancel").onclick = function(){ msImg.cancel(); closeMiss(); };
+$("#msSave").onclick = function(){
+  var old = msEditing ? S.missionarios.filter(function(x){ return x.id === msEditing; })[0] : null;
+  var m = Object.assign({}, old || {}, {
+    id: msEditing || newId(), nome: $("#msN").value.trim(), org: $("#msO").value.trim(), foto: msImg.cur || "",
+    campo: msPlace ? msPlace.campo : "", lat: msPlace ? msPlace.lat : null, lon: msPlace ? msPlace.lon : null
+  });
+  if (!m.nome){ flash("Escreva o nome", true); $("#msN").focus(); return; }
+  if ($("#msQ").value.trim() && !msPlace){ flash("Toque em Buscar e escolha o lugar", true); $("#msQ").focus(); return; }
+  Object.keys(m).forEach(function(k){ if (m[k] === "" || m[k] === null) delete m[k]; });
+  var editing = msEditing;
+  $("#msSave").disabled = true;
+  mutate(function(s){
+    var i = s.missionarios.findIndex(function(x){ return x.id === m.id; });
+    if (i >= 0) s.missionarios[i] = m; else s.missionarios.push(m);
+  }, editing ? "Missionário salvo ✓" : m.nome + " na TV ✓").then(function(){
+    msImg.commit(); closeMiss();
+  }).then(function(){ $("#msSave").disabled = false; });
+};
+$("#msDel").onclick = function(){
+  if (!msEditing || !confirm("Tirar este missionário da TV?")) return;
+  var id = msEditing, img = msImg.orig;
+  mutate(function(s){ s.missionarios = s.missionarios.filter(function(x){ return x.id !== id; }); }, "Missionário removido").then(function(){
+    msImg.cancel(); delMedia(img); if (msImg.cur && msImg.cur !== img) delMedia(msImg.cur); closeMiss();
+  });
+};
+
+/* ---------- aniversariantes ---------- */
+var anImg = ImgSlot("#anImgPrev", "#anImgFile", "#anImgRm", 600, "foto"), anEditing = null;
+function normDia(v){
+  var x = /^(\d{1,2})\s*[\/.\-]\s*(\d{1,2})$/.exec(String(v || "").trim()); if (!x) return "";
+  var d = +x[1], m = +x[2], max = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  return m >= 1 && m <= 12 && d >= 1 && d <= max ? pad(d) + "/" + pad(m) : "";
+}
+function openAniv(id){
+  var p = id ? S.aniversariantes.filter(function(x){ return x.id === id; })[0] : null;
+  anEditing = p ? p.id : null;
+  $("#anFormTitle").textContent = p ? "Editar aniversariante" : "Novo aniversariante";
+  $("#anN").value = p ? p.nome : ""; $("#anD").value = p ? p.dia : "";
+  anImg.reset(p ? p.foto : null); $("#anDel").hidden = !p;
+  $("#anForm").hidden = false; $("#anListCard").hidden = true; window.scrollTo(0, 0); if (!p) $("#anN").focus();
+}
+function closeAniv(){ $("#anForm").hidden = true; $("#anListCard").hidden = false; anEditing = null; }
+$("#anD").oninput = function(){ var v = this.value.replace(/\D/g, "").slice(0, 4); this.value = v.length > 2 ? v.slice(0, 2) + "/" + v.slice(2) : v; };
+$("#anNew").onclick = function(){ openAniv(null); };
+$("#anCancel").onclick = function(){ anImg.cancel(); closeAniv(); };
+$("#anSave").onclick = function(){
+  var nome = $("#anN").value.trim(), dia = normDia($("#anD").value);
+  if (!nome){ flash("Escreva o nome", true); $("#anN").focus(); return; }
+  if (!dia){ flash("Data no formato dd/mm", true); $("#anD").focus(); return; }
+  var p = { id: anEditing || newId(), nome: nome, dia: dia }; if (anImg.cur) p.foto = anImg.cur;
+  var editing = anEditing;
+  mutate(function(s){ var i = s.aniversariantes.findIndex(function(x){ return x.id === p.id; }); if (i >= 0) s.aniversariantes[i] = p; else s.aniversariantes.push(p); },
+    editing ? "Salvo ✓" : nome + " adicionado ✓").then(function(){ anImg.commit(); closeAniv(); });
+};
+$("#anDel").onclick = function(){
+  if (!anEditing || !confirm("Apagar este aniversariante?")) return;
+  var id = anEditing, img = anImg.orig;
+  mutate(function(s){ s.aniversariantes = s.aniversariantes.filter(function(x){ return x.id !== id; }); }, "Apagado").then(function(){
+    anImg.cancel(); delMedia(img); if (anImg.cur && anImg.cur !== img) delMedia(anImg.cur); closeAniv();
+  });
+};
+$("#anBulkSave").onclick = function(){
+  var ok = [], bad = [];
+  $("#anBulk").value.split(/\r?\n/).forEach(function(line){
+    line = line.trim(); if (!line) return;
+    var x = /^(.*?)[\s,;:\-–—]*(\d{1,2}\s*[\/.\-]\s*\d{1,2})\s*$/.exec(line) || /^(\d{1,2}\s*[\/.\-]\s*\d{1,2})[\s,;:\-–—]+(.+)$/.exec(line);
+    var nome, dia;
+    if (x && /\d/.test(x[1].charAt(0)) && x[2] && !/^\d/.test(x[2])){ dia = normDia(x[1]); nome = x[2]; } else if (x){ nome = x[1]; dia = normDia(x[2]); }
+    nome = String(nome || "").replace(/[\s,;:\-–—]+$/, "").trim();
+    if (nome && dia) ok.push({ id: newId(), nome: nome, dia: dia }); else bad.push(line);
+  });
+  if (!ok.length){ flash(bad.length ? "Não entendi nenhuma linha. Use: Nome dd/mm" : "A lista está vazia", true); return; }
+  mutate(function(s){
+    ok.forEach(function(p){
+      var same = s.aniversariantes.filter(function(x){ return x.nome.toLowerCase() === p.nome.toLowerCase(); })[0];
+      if (same) same.dia = p.dia; else s.aniversariantes.push(p);
+    });
+  }, ok.length + " adicionado(s)" + (bad.length ? ", " + bad.length + " linha(s) ignorada(s)" : "")).then(function(){
+    $("#anBulk").value = bad.join("\n"); if (!bad.length) $("#anBulkBox").open = false;
+  });
+};
+each("#anPer button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v"); mutate(function(s){ s.anivPeriodo = v; }, v === "semana" ? "Aniversariantes da semana" : "Aniversariantes do mês"); }; });
+
+/* ---------- cidade ---------- */
+function searchCity(){
+  var q = $("#cityQ").value.trim(), box = $("#cityList"); if (!q) return;
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(r){ return r.json(); }).then(function(d){
+    var list = d.results || [];
+    if (!list.length){ box.innerHTML = '<div class="note">Nenhuma cidade encontrada.</div>'; return; }
+    box.innerHTML = list.map(function(r, i){
+      return '<button class="item" data-c="' + i + '"><span class="t"><b>' + esc(r.name) + '</b><span>' + esc([r.admin1, r.country].filter(Boolean).join(" · ")) + '</span></span><span class="x add">Escolher</span></button>';
+    }).join("");
+    each("#cityList [data-c]", function(b){
+      b.onclick = function(){
+        var r = list[+b.getAttribute("data-c")];
+        box.innerHTML = ""; $("#cityQ").value = "";
+        mutate(function(s){ s.city = { name: r.name, region: r.admin1 || r.country || "", lat: r.latitude, lon: r.longitude }; }, "Cidade: " + r.name);
+      };
+    });
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora.</div>'; });
+}
+
+/* ---------- fotos ---------- */
+function loadPhotos(){
+  return req("GET", "/api/photos").then(function(list){
+    $("#grid").innerHTML = list.map(function(f){
+      return '<div><img loading="lazy" src="' + esc(api("/photo/" + encodeURIComponent(f.name))) + '" alt=""><button data-del="' + esc(f.name) + '" aria-label="Apagar">×</button></div>';
+    }).join("");
+    $("#upMsg").textContent = list.length ? list.length + " foto(s) na TV" : "Nenhuma foto enviada ainda.";
+    each("[data-del]", function(b){
+      b.onclick = function(){
+        if (!confirm("Apagar esta foto da TV?")) return;
+        req("POST", "/api/photos/delete?name=" + encodeURIComponent(b.getAttribute("data-del"))).then(function(){ flash("Foto apagada"); loadPhotos(); }).catch(fail);
+      };
+    });
+  });
+}
+function upload(files){
+  files = [].slice.call(files || []); if (!files.length) return;
+  var bar = $("#bar"), fill = bar.querySelector("i"), done = 0, bad = 0;
+  bar.style.display = "block"; fill.style.width = "0";
+  function next(i){
+    if (i >= files.length){
+      bar.style.display = "none"; $("#files").value = "";
+      flash(done + " foto(s) enviada(s)" + (bad ? ", " + bad + " com erro" : ""), bad > 0 && done === 0);
+      return loadPhotos();
+    }
+    $("#upMsg").textContent = "Enviando " + (i + 1) + " de " + files.length + "…";
+    var name = (files[i].name || "foto").replace(/\.[^.]+$/, "") + ".jpg";
+    return shrink(files[i], 1920).then(function(blob){
+      return req("POST", "/api/photos?name=" + encodeURIComponent(name), blob, "image/jpeg");
+    }).then(function(){ done++; }, function(e){ if (e && e.code === 403) throw e; bad++; }).then(function(){
+      fill.style.width = Math.round((i + 1) / files.length * 100) + "%";
+      return next(i + 1);
+    });
+  }
+  next(0).catch(fail);
+}
+function driveId(v){ v = String(v || "").trim(); var m = v.match(/folders\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/); return m ? m[1] : (/^[\w-]{10,}$/.test(v) ? v : ""); }
+
+/* ---------- início ---------- */
+$("#cityBtn").onclick = searchCity;
+$("#cityQ").onkeydown = function(e){ if (e.key === "Enter") searchCity(); };
+$("#churchSave").onclick = function(){ var v = $("#church").value.trim(); $("#church").blur(); mutate(function(s){ s.igreja = v; }, v ? "Nome salvo ✓" : "Nome removido"); };
+$("#files").onchange = function(){ upload(this.files); };
+$("#driveSave").onclick = function(){
+  var v = $("#drive").value.trim();
+  if (v && !driveId(v)){ flash("Esse link não é de uma pasta do Drive", true); return; }
+  $("#drive").value = ""; mutate(function(s){ s.driveFolder = v; }, v ? "Pasta do Drive salva" : "Pasta do Drive removida");
+};
+$("#driveKeySave").onclick = function(){ var v = $("#driveKey").value.trim(); $("#driveKey").value = ""; mutate(function(s){ s.driveKey = v; }, "Chave salva"); };
+bindSeg("#night", "night");
+
+if (!K){ fail({ code: 403 }); return; }
+req("GET", "/api/settings").then(function(s){
+  S = normalize(s);
+  status("on", "Conectado à TV");
+  render();
+}).catch(fail);
+})();
+</script>
+</body>
+</html>

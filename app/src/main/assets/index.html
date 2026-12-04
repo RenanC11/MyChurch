@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyChurch</title>
+<style>
+:root{
+  --bg:#0a0e13; --card:#131a22; --line:#212b37; --deep:#0f151c; --glass:rgba(14,19,26,.72);
+  --text:#eef2f6; --muted:#8996a7; --soft:#b8c3d1;
+  --accent:#f5b544; --on-accent:#1a1405; --blue:#6cb6ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:calc(100vh / 54)}
+body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;transition:filter 3s}
+body.night{filter:brightness(.55)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.hidden{display:none !important}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(.8rem)}to{opacity:1;transform:none}}
+
+/* ---------- Fundo (cor, gradiente ou fotos) ---------- */
+#bg{position:fixed;inset:0;background:var(--bg);overflow:hidden}
+#bg .ph-layer{display:none}
+#bg .scrim{position:absolute;inset:0;display:none}
+body.bg-fotos #bg .ph-layer, body.lay-retrato #bg .ph-layer{display:block}
+body.bg-fotos #bg .scrim{display:block;background:rgba(0,0,0,.5)}
+body.lay-retrato #bg .scrim{display:block;background:linear-gradient(to bottom,rgba(0,0,0,.62) 0,rgba(0,0,0,.18) 26%,rgba(0,0,0,0) 40%,rgba(0,0,0,.35) 58%,rgba(0,0,0,.85) 100%)}
+.ph-layer{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.6s ease}
+.ph-layer.show{opacity:1}
+
+.view{position:absolute;inset:0;display:none;transition:transform 4s ease}
+body.lay-blocos #vBlocos, body.lay-retrato #vRetrato, body.lay-minimal #vMinimal{display:block}
+
+/* ---------- Layout 1: Blocos ---------- */
+#vBlocos{inset:1.6rem;display:none;flex-direction:column;gap:1.2rem}
+body.lay-blocos #vBlocos{display:flex}
+.brow{display:flex;gap:1.2rem;min-height:0}
+#rowTop{flex:.95}
+#rowBot{flex:1.6}
+.brow.solo{flex:1}
+#clock{flex:1.05} #weather{flex:1} #agenda{flex:1.15}
+#avisos{flex:1.55} #miss{flex:1.15} #photos{flex:.9}
+.card{background:var(--card);border:1px solid var(--line);border-radius:1.2rem;padding:1.3rem 1.6rem;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;position:relative}
+body.bg-fotos .card{background:var(--glass);border-color:rgba(255,255,255,.08)}
+body.light.bg-fotos .card{border-color:rgba(0,0,0,.06)}
+.card h2{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.9rem;display:flex;justify-content:space-between;align-items:center;gap:1rem;white-space:nowrap}
+.card h2 span:last-child{letter-spacing:.04em;text-transform:none;font-weight:400}
+.body{flex:1;min-height:0;display:flex;flex-direction:column}
+.empty{flex:1;display:flex;flex-direction:column;gap:.5rem;align-items:center;justify-content:center;color:var(--muted);font-size:1.1rem;text-align:center;line-height:1.4}
+.allhidden{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:1.3rem}
+
+#clock{justify-content:space-between}
+.church{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.greet{font-size:1.3rem;color:var(--soft)}
+.time{font-size:7rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+.time small{font-size:2.2rem;color:var(--muted);margin-left:.5rem;font-weight:300;letter-spacing:0}
+.date{font-size:1.6rem;font-weight:500;margin-top:.5rem}
+.hint{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+kbd{border:1px solid var(--line);border-radius:.4rem;padding:.05rem .5rem;font-family:inherit;color:var(--soft)}
+
+.w-now{display:flex;align-items:center;gap:1rem}
+.w-icon{width:4.4rem;height:4.4rem;flex:none}
+.w-temp{font-size:3.8rem;font-weight:300;line-height:1}
+.w-desc{font-size:1.05rem;color:var(--soft);margin-top:.3rem}
+.w-meta{margin-left:auto;display:grid;gap:.3rem;font-size:.9rem;color:var(--muted);text-align:right;white-space:nowrap}
+.w-meta b{color:var(--text);font-weight:500}
+.w-days{margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;border-top:1px solid var(--line);padding-top:.8rem}
+.w-day{text-align:center;font-size:.95rem}
+.w-day .d{color:var(--muted);text-transform:capitalize}
+.w-day svg{width:2.2rem;height:2.2rem;margin:.2rem auto;display:block}
+.w-day .t b{font-weight:500}
+.w-day .t span{color:var(--muted)}
+.w-day .r{font-size:.78rem;color:var(--blue);margin-top:.1rem}
+
+/* Agenda */
+.ag-list{list-style:none;display:flex;flex-direction:column;flex:1;min-height:0;animation:fade .6s ease}
+.ag-list li{display:flex;align-items:center;gap:1rem;padding:.55rem 0;border-top:1px solid var(--line);min-height:0}
+.ag-list li:first-child{border-top:0;padding-top:0}
+.dbox{width:3.6rem;flex:none;text-align:center;border-radius:.7rem;background:var(--deep);border:1px solid var(--line);padding:.35rem 0 .3rem}
+body.bg-fotos .dbox{background:rgba(0,0,0,.22)}
+.dbox b{display:block;font-size:1.55rem;font-weight:600;line-height:1}
+.dbox small{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:700;margin-top:.15rem}
+.dbox.today{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.dbox.today small{color:var(--on-accent)}
+.ag-t{min-width:0;flex:1}
+.ag-t b{display:block;font-size:1.15rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ag-t small{display:block;font-size:.92rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.1rem}
+.ag-t small em{font-style:normal;color:var(--accent);font-weight:500}
+
+/* Avisos */
+.av-slide{flex:1;display:flex;gap:1.5rem;min-height:0;animation:rise .7s ease}
+.av-img{flex:0 0 42%;border-radius:.9rem;background:#000 center/contain no-repeat;min-height:0}
+.av-slide.only-img .av-img{flex:0 0 58%}
+.av-main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.av-tag{align-self:flex-start;background:var(--accent);color:var(--on-accent);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;padding:.25rem .65rem;border-radius:.4rem;margin-bottom:.8rem}
+.av-title{font-size:2.9rem;font-weight:600;line-height:1.15;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex:none}
+.av-text{font-size:1.85rem;color:var(--soft);line-height:1.45;margin-top:.9rem;white-space:pre-line;overflow:hidden;flex:1;min-height:0}
+.av-meta{display:flex;flex-wrap:wrap;gap:.5rem 1.6rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line);font-size:1.2rem;flex:none}
+.av-meta span{display:inline-flex;align-items:center;gap:.5rem;min-width:0}
+.av-meta .when{color:var(--accent);font-weight:500}
+.ico{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Missionários */
+.ms-slide{flex:1;display:flex;flex-direction:column;min-height:0;animation:rise .7s ease}
+.ms-head{display:flex;gap:1.3rem;align-items:center;flex:none}
+.ms-photo{width:8.4rem;height:8.4rem;border-radius:50%;object-fit:cover;flex:none;border:.2rem solid var(--accent);background:var(--deep)}
+.ms-photo.ph{display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:600;color:var(--soft)}
+.ms-name{font-size:1.9rem;font-weight:600;line-height:1.15}
+.ms-field{font-size:1.15rem;color:var(--soft);margin-top:.4rem;display:flex;align-items:center;gap:.45rem}
+.ms-field .ico{color:var(--accent)}
+.ms-org{font-size:.95rem;color:var(--muted);margin-top:.3rem}
+.ms-bday{display:inline-flex;align-items:center;gap:.4rem;margin-top:.55rem;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:.88rem;padding:.2rem .65rem;border-radius:1rem}
+.ms-about{margin-top:1.1rem;border-top:1px solid var(--line);padding-top:.9rem;flex:1;min-height:0;display:flex;flex-direction:column}
+.sub{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.5rem;flex:none}
+.ms-text{font-size:1.45rem;line-height:1.45;color:var(--soft);white-space:pre-line;overflow:hidden;flex:1;min-height:0}
+
+#photos{padding:0;background:var(--deep)}
+.ph-empty{position:absolute;inset:0;padding:2rem}
+.ph-empty svg{width:4rem;height:4rem;opacity:.6}
+
+.dots{display:inline-flex;gap:.35rem;align-items:center}
+.dots i{width:.45rem;height:.45rem;border-radius:50%;background:var(--line);display:inline-block}
+.dots i.on{background:var(--soft)}
+.dots b{font-weight:400;margin-left:.4rem}
+
+/* ---------- Miniaturas (porta-retratos e minimalista) ---------- */
+.wm{display:flex;align-items:center;gap:.9rem}
+.wm svg{width:4rem;height:4rem;flex:none}
+.wm .wt{font-size:3.4rem;font-weight:300;line-height:1}
+.wm .wx b{display:block;font-size:1.15rem;font-weight:500}
+.wm .wx small{font-size:.95rem;opacity:.75}
+.mini{display:flex;align-items:center;gap:.9rem;min-width:0}
+.mini img,.mini .mph{width:3.2rem;height:3.2rem;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--accent)}
+.mini .mph{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.12);font-weight:600}
+.mini .dbox{width:3.2rem;padding:.25rem 0}
+.mini .dbox b{font-size:1.3rem}
+.mini .mx{min-width:0}
+.mini .mx b{display:block;font-size:1.12rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mx small{display:block;font-size:.9rem;opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .mx small em{font-style:normal;color:var(--accent);font-weight:500}
+.nlabel{font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.nhead{animation:fade .8s ease}
+
+/* ---------- Layout 2: Porta-retratos ---------- */
+#vRetrato{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+#vRetrato .r-top{position:absolute;left:3rem;right:3rem;top:2.4rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem}
+#vRetrato .r-church{font-size:1rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;margin-bottom:.5rem;opacity:.9}
+#vRetrato .r-time{font-size:7.2rem;font-weight:300;line-height:1;letter-spacing:-.02em}
+#vRetrato .r-date{font-size:1.6rem;font-weight:500;margin-top:.4rem;opacity:.92}
+#vRetrato .r-bottom{position:absolute;left:3rem;right:3rem;bottom:2.6rem;display:flex;align-items:flex-end;gap:3rem}
+#vRetrato .r-av{flex:1;min-width:0;max-width:62%}
+#vRetrato .r-av .r-title{font-size:2.5rem;font-weight:600;line-height:1.2;margin-top:.5rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vRetrato .r-av .r-text{font-size:1.3rem;line-height:1.4;margin-top:.5rem;opacity:.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#vRetrato .r-av .nlabel{text-shadow:none}
+#vRetrato .r-side{margin-left:auto;display:flex;flex-direction:column;gap:.7rem;align-items:stretch;max-width:34%;min-width:22rem}
+#vRetrato .chip{background:rgba(0,0,0,.42);border-radius:1rem;padding:.75rem 1.1rem;text-shadow:none}
+#vRetrato .chip:empty{display:none}
+#vRetrato .r-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:1.3rem;opacity:.9;max-width:40rem;line-height:1.5}
+#vRetrato .r-empty .ph-qr{justify-content:center}
+
+/* ---------- Layout 3: Minimalista ---------- */
+#vMinimal .m-center{position:absolute;left:0;right:0;top:42%;transform:translateY(-50%);text-align:center}
+#vMinimal .m-church{font-size:1.1rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--accent);margin-bottom:.4rem}
+#vMinimal .m-greet{font-size:1.5rem;color:var(--muted)}
+#vMinimal .m-time{font-size:12.5rem;font-weight:200;line-height:1;letter-spacing:-.03em}
+#vMinimal .m-date{font-size:2rem;font-weight:400;color:var(--soft);margin-top:.4rem}
+#vMinimal .m-weather{display:inline-flex;margin-top:1.8rem}
+#vMinimal .m-bar{position:absolute;left:3rem;right:3rem;bottom:2.4rem;display:flex;gap:1rem;align-items:stretch}
+#vMinimal .chip{background:var(--card);border:1px solid var(--line);border-radius:1rem;padding:.9rem 1.2rem;display:flex;align-items:center;min-width:0;flex:1}
+#vMinimal .chip:empty{display:none}
+body.bg-fotos #vMinimal .chip{background:var(--glass);border-color:rgba(255,255,255,.08)}
+#vMinimal .m-av{flex:2;flex-direction:column;align-items:flex-start;justify-content:center;gap:.25rem}
+#vMinimal .m-av .nhead{font-size:1.2rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+body.bg-fotos #vMinimal .m-center{color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.5)}
+body.bg-fotos #vMinimal .m-greet, body.bg-fotos #vMinimal .m-date{color:rgba(255,255,255,.85)}
+
+/* ---------- Layout 4: Mapa dos missionários ---------- */
+body.lay-mapa #vMapa{display:block}
+#vMapa{overflow:hidden;background:radial-gradient(130% 120% at 50% 45%, var(--deep) 0%, var(--bg) 70%)}
+.mp-stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.mp-stage.moving{will-change:transform}
+.mp-stage svg{display:block}
+.mp-land{fill:var(--mland)}
+.mp-borders{fill:none;stroke:var(--mborder);stroke-width:1.6;stroke-linejoin:round}
+.mp-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right, var(--bg) 0%, rgba(0,0,0,0) 46%),linear-gradient(to bottom, var(--bg) 0, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 84%, var(--bg) 100%);opacity:0;transition:opacity 1.2s ease}
+#vMapa.focus .mp-shade{opacity:.92}
+#vMapa.ov .mp-shade{opacity:.55;background:linear-gradient(to bottom, var(--bg) 0, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 85%, var(--bg) 100%)}
+.mp-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;-webkit-mask-image:linear-gradient(to right,transparent 0,transparent 40%,#000 58%);mask-image:linear-gradient(to right,transparent 0,transparent 40%,#000 58%)}
+#vMapa.ov .mp-arc{-webkit-mask-image:none;mask-image:none}
+.mp-arc path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:.9}
+.mp-marks{position:absolute;inset:0;pointer-events:none}
+.mk{position:absolute;left:0;top:0;width:0;height:0}
+.mk .dot{position:absolute;left:-.55rem;top:-.55rem;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 .25rem rgba(0,0,0,.35)}
+.mk .dot:after{content:"";position:absolute;inset:-.2rem;border-radius:50%;border:2px solid var(--accent);animation:ping 2.4s ease-out infinite}
+@keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.2);opacity:0}}
+.mk .lb{position:absolute;left:1.1rem;top:-.85rem;white-space:nowrap;font-size:1.05rem;font-weight:500;color:var(--text);text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;transition:opacity .8s}
+#vMapa.ov .mk .lb{opacity:1}
+.mk.home .dot{background:var(--text);width:.9rem;height:.9rem;left:-.45rem;top:-.45rem}
+.mk.home .dot:after{display:none}
+.mk.home .lb{color:var(--soft);font-size:.95rem}
+.mk .pin{position:absolute;left:-3.4rem;bottom:1.1rem;width:6.8rem;height:6.8rem;border-radius:50%;border:.3rem solid var(--accent);background:var(--card) center/cover no-repeat;box-shadow:0 .6rem 2rem rgba(0,0,0,.55);transform:scale(0);transform-origin:50% 120%;transition:transform .6s cubic-bezier(.3,1.5,.5,1);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:600;color:var(--soft)}
+.mk .pin:after{content:"";position:absolute;left:50%;bottom:-1.05rem;margin-left:-.6rem;border:.6rem solid transparent;border-top:.75rem solid var(--accent)}
+.mk.on .pin{transform:scale(1)}
+.mk.on .dot{transform:scale(1.25)}
+.mk.dim{opacity:.45}
+.mp-top{position:absolute;left:4rem;right:4rem;top:3rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;z-index:2}
+.mp-church{font-size:1.05rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--accent)}
+.mp-clock{text-align:right}
+.mp-clock .t{font-size:3.2rem;font-weight:300;line-height:1}
+.mp-clock .d{font-size:1.1rem;color:var(--soft);margin-top:.3rem}
+.mp-title{position:absolute;left:4rem;bottom:4rem;z-index:2;opacity:0;transform:translateY(1rem);transition:opacity .9s,transform .9s}
+#vMapa.ov .mp-title{opacity:1;transform:none}
+.mp-title b{display:block;font-size:4rem;font-weight:600;line-height:1.1}
+.mp-title span{display:block;font-size:1.6rem;color:var(--soft);margin-top:.5rem}
+.mp-card{position:absolute;left:5rem;top:50%;width:38%;transform:translateY(-50%);z-index:2}
+.mp-card > *{opacity:0;transform:translateY(1.2rem);transition:opacity .7s ease,transform .7s ease}
+.mp-card.show > *{opacity:1;transform:none}
+.mp-card.show > :nth-child(2){transition-delay:.12s}
+.mp-card.show > :nth-child(3){transition-delay:.24s}
+.mp-card.show > :nth-child(4){transition-delay:.36s}
+.mp-card.show > :nth-child(5){transition-delay:.48s}
+.mc-k{font-size:1rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:1.6rem}
+.mc-photo{width:15rem;height:15rem;border-radius:50%;object-fit:cover;border:.35rem solid var(--accent);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:4.4rem;font-weight:600;color:var(--soft);margin-bottom:1.8rem;box-shadow:0 1rem 3rem rgba(0,0,0,.45)}
+.mc-name{font-size:4rem;font-weight:600;line-height:1.08;letter-spacing:-.01em}
+.mc-place{display:flex;align-items:center;gap:.6rem;font-size:2rem;color:var(--soft);margin-top:1rem}
+.mc-place .ico{color:var(--accent)}
+.mc-org{font-size:1.35rem;color:var(--muted);margin-top:.7rem}
+.mp-aviso{position:absolute;inset:0;z-index:3;background:rgba(6,9,13,.9);display:flex;align-items:center;justify-content:center;padding:6rem 7rem;opacity:0;transition:opacity .8s;pointer-events:none}
+body.light .mp-aviso{background:rgba(236,239,243,.94)}
+.mp-aviso.show{opacity:1}
+.mp-aviso .av-slide{max-width:92rem;width:100%;height:100%;align-items:center}
+.mp-aviso .av-img{align-self:stretch}
+.mp-aviso .av-main{justify-content:center;height:100%}
+.mp-aviso .av-title{font-size:5rem}
+.mp-aviso .av-text{font-size:2.4rem;flex:0 1 auto}
+.mp-aviso .av-meta{font-size:1.7rem}
+.mp-aviso .av-tag{font-size:1rem}
+/* Aniversariantes */
+.bd-wrap{width:100%;max-width:118rem;height:100%;display:flex;flex-direction:column;min-height:0}
+.bd-head{display:flex;align-items:center;gap:1.6rem;flex:none;margin-bottom:2.4rem}
+.bd-ico{width:5.6rem;height:5.6rem;border-radius:50%;background:var(--accent);color:var(--on-accent);display:flex;align-items:center;justify-content:center;flex:none}
+.bd-ico .ico{width:3rem;height:3rem;stroke-width:1.8}
+.bd-head h1{font-size:4.2rem;font-weight:600;line-height:1.05;letter-spacing:-.01em}
+.bd-head p{font-size:1.7rem;color:var(--soft);margin-top:.4rem}
+.bd-head .pg{margin-left:auto;font-size:1.3rem;color:var(--muted);align-self:flex-start}
+.bd-grid{flex:1;min-height:0;display:grid;gap:1.4rem;align-content:center}
+.bd-card{display:flex;align-items:center;gap:1.3rem;padding:1.2rem 1.4rem;border-radius:1.2rem;background:rgba(255,255,255,.045);border:1px solid var(--line);min-width:0;animation:rise .6s ease both}
+body.light .bd-card{background:#fff}
+.bd-card .ph{width:5.4rem;height:5.4rem;border-radius:50%;object-fit:cover;flex:none;background:var(--deep);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.7rem;color:var(--soft);border:.2rem solid var(--line)}
+.bd-card .tx{min-width:0}
+.bd-card b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:1.75rem;font-weight:500;line-height:1.2}
+.bd-card small{display:block;font-size:1.3rem;color:var(--accent);font-weight:500;margin-top:.3rem}
+.bd-card.past{opacity:.55}
+.bd-card.today{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.bd-card.today small{color:var(--on-accent)}
+.bd-card.today .ph{border-color:var(--on-accent)}
+.bd-grid.big .bd-card{flex-direction:column;text-align:center;padding:2.4rem 1.6rem;gap:1.2rem}
+.bd-grid.big .bd-card .ph{width:12rem;height:12rem;font-size:3.6rem}
+.bd-grid.big .bd-card b{font-size:2.6rem}
+.bd-grid.big .bd-card small{font-size:1.7rem}
+.mp-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;text-align:center;font-size:1.5rem;color:var(--soft);background:var(--glass);padding:2rem 2.6rem;border-radius:1.2rem;line-height:1.5}
+.pv-map{background:#0b1016}
+.pv-map i{position:absolute;border-radius:50%;background:#f5b544;width:5%;aspect-ratio:1}
+.pv-map b{position:absolute;left:8%;top:30%;width:30%;height:40%;display:flex;flex-direction:column;gap:12%}
+.pv-map b:before{content:"";width:40%;aspect-ratio:1;border-radius:50%;border:2px solid #f5b544}
+.pv-map b:after{content:"";height:14%;width:100%;background:#e8edf3;border-radius:.2rem}
+.pv-map svg{position:absolute;inset:0;width:100%;height:100%}
+
+.k-hint{position:fixed;left:50%;transform:translateX(-50%);top:1.2rem;font-size:.85rem;color:#fff;background:rgba(0,0,0,.45);padding:.45rem .8rem;border-radius:.7rem;z-index:5;transition:opacity 1s}
+.k-hint kbd{color:#fff;border-color:rgba(255,255,255,.4)}
+.k-hint.off{opacity:0}
+
+/* ---------- Configurações ---------- */
+.overlay{position:fixed;inset:0;background:rgba(4,7,10,.82);display:flex;align-items:center;justify-content:center;z-index:10}
+.panel{width:min(78rem,94vw);height:90vh;background:var(--card);border:1px solid var(--line);border-radius:1.4rem;display:flex;flex-direction:column;overflow:hidden;color:var(--text)}
+.p-head{display:flex;justify-content:space-between;align-items:flex-end;gap:2rem;padding:1.6rem 2.2rem 1.2rem;border-bottom:1px solid var(--line)}
+.p-head h1{font-size:1.9rem;font-weight:500}
+.p-head .lead{color:var(--muted);font-size:1rem;margin-top:.3rem;line-height:1.4}
+.steps{display:flex;gap:.5rem;align-items:center;white-space:nowrap}
+.steps span{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--muted)}
+.steps span i{width:1.6rem;height:1.6rem;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:.8rem;border:1px solid var(--line)}
+.steps span.on{color:var(--text)} .steps span.on i{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.steps span.done i{background:var(--line)}
+.steps b{width:1.4rem;height:1px;background:var(--line)}
+.p-body{flex:1;display:flex;min-height:0}
+.sidenav{width:16rem;flex:none;border-right:1px solid var(--line);padding:1rem .8rem;display:flex;flex-direction:column;gap:.3rem;overflow:auto}
+.sidenav button{background:transparent;border:0;text-align:left;padding:.75rem 1rem;border-radius:.7rem;font-size:1.08rem;color:var(--soft);display:flex;align-items:center;gap:.7rem}
+.sidenav button i{width:.5rem;height:.5rem;border-radius:50%;background:transparent;flex:none}
+.sidenav button.active{background:var(--deep);color:var(--text);font-weight:500}
+.sidenav button.active i{background:var(--accent)}
+body.wizard .sidenav{display:none}
+.panes{flex:1;overflow:auto;padding:1.6rem 2.2rem 2rem;scroll-behavior:smooth}
+.pane{display:none;animation:fade .3s ease}
+.pane.active{display:block}
+.pane h3{font-size:1.45rem;font-weight:500;margin-bottom:.3rem}
+.pane .desc{color:var(--muted);font-size:1rem;margin-bottom:1.2rem;line-height:1.45}
+.group{border-top:1px solid var(--line);padding:1.2rem 0}
+.group:first-of-type{border-top:0;padding-top:.2rem}
+.group label{display:block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.7rem}
+.p-foot{display:flex;align-items:center;gap:1rem;padding:1rem 2.2rem;border-top:1px solid var(--line)}
+.p-foot .fh{flex:1;color:var(--muted);font-size:.88rem}
+.p-foot button{min-width:10rem}
+.cur{font-size:1.2rem;margin-bottom:.8rem}
+.row{display:flex;gap:.8rem}
+input,button{font:inherit;color:inherit}
+input{flex:1;background:var(--deep);border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1rem;font-size:1.1rem;color:var(--text)}
+button{background:var(--deep);border:1px solid var(--line);border-radius:.7rem;padding:.7rem 1.1rem;font-size:1.05rem;cursor:pointer;color:var(--text)}
+button.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+button.primary{background:var(--text);color:var(--bg);font-weight:600;border-color:var(--text)}
+[data-f]:focus{outline:.22rem solid var(--accent);outline-offset:.15rem}
+.list{display:grid;gap:.5rem;margin-top:.7rem}
+.list:empty{display:none}
+.list button{text-align:left;display:flex;align-items:center;gap:.8rem}
+.list button .x{margin-left:auto;color:var(--muted);font-size:.9rem;white-space:nowrap}
+.list button .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine{margin:0 0 .8rem}
+.chips{display:flex;flex-wrap:wrap;gap:.6rem}
+.note{color:var(--muted);font-size:.95rem;line-height:1.45}
+
+.layouts{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
+.lay{display:flex;flex-direction:column;gap:.8rem;padding:1rem;text-align:left;border-radius:1rem;position:relative}
+.lay.on{background:var(--deep);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);color:var(--text);font-weight:400}
+.lay .lt{font-size:1.2rem;font-weight:600}
+.lay .ld{font-size:.92rem;color:var(--muted);line-height:1.4}
+.lay .ck{position:absolute;right:1.4rem;top:1.4rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--accent);color:var(--on-accent);display:none;align-items:center;justify-content:center;font-size:1rem;font-weight:700;z-index:2}
+.lay.on .ck{display:flex}
+.pv{aspect-ratio:16/9;border-radius:.6rem;overflow:hidden;position:relative;background:#0b1016;border:1px solid var(--line)}
+.pv-b{display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:.8fr 1.3fr;gap:5%;padding:5%}
+.pv-b i{background:#1d2632;border-radius:.3rem}
+.pv-b i:nth-child(4){background:#2a3442}
+.pv-r{background:radial-gradient(circle at 70% 35%,#e2a35a 0,#a85a3c 22%,#3d2a3a 48%,#162232 80%)}
+.pv-r i{position:absolute;background:rgba(255,255,255,.9);border-radius:.2rem;height:7%}
+.pv-m{background:#0b1016;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#e8edf3;font-weight:200;font-size:2.4rem;letter-spacing:-.02em}
+.pv-m small{font-size:.6rem;color:#8996a7;font-weight:400;letter-spacing:0}
+.pv-m i{position:absolute;left:6%;right:6%;bottom:7%;height:11%;display:flex;gap:4%}
+.pv-m i:before,.pv-m i:after{content:"";flex:1;background:#1d2632;border-radius:.25rem}
+.pv-m i:after{flex:2.4}
+.toggles{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.tg{display:flex;align-items:center;gap:.8rem;text-align:left;padding:1rem 1.1rem}
+.tg .box{width:1.5rem;height:1.5rem;border-radius:.4rem;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:700}
+.tg.on{background:var(--deep);border-color:var(--accent);color:var(--text);font-weight:500}
+.tg.on .box{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.sw{display:inline-flex;align-items:center;gap:.6rem}
+.sw .dot{width:1.4rem;height:1.4rem;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.25)}
+.sw .dot.duo{background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%)}
+button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+
+.phone{display:flex;gap:1.8rem;align-items:center}
+.qr{background:#fff;padding:.7rem;border-radius:.9rem;width:13rem;height:13rem;flex:none}
+.qr svg{width:100%;height:100%;display:block}
+.phone-t{font-size:1.5rem;font-weight:500;margin-bottom:.5rem}
+.mono{font-family:"Roboto Mono",monospace;font-size:.85rem;margin-top:.6rem;color:var(--muted)}
+.ph-qr{display:flex;gap:1.2rem;align-items:center;margin-top:.6rem;text-align:left}
+.ph-qr .qr{width:8rem;height:8rem;padding:.45rem}
+.toast{position:fixed;left:50%;bottom:2.4rem;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:.8rem 1.4rem;border-radius:2rem;font-size:1.1rem;font-weight:500;z-index:20;opacity:0;transition:opacity .4s}
+.toast.show{opacity:1}
+#upd{z-index:15}
+.upanel{width:min(40rem,90vw);background:var(--card);border:1px solid var(--line);border-radius:1.4rem;padding:2rem 2.2rem;color:var(--text);text-align:center}
+.u-ico{width:3.6rem;height:3.6rem;border-radius:50%;background:var(--accent);color:var(--on-accent);font-size:1.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem}
+.upanel h2{font-size:1.6rem;font-weight:500;margin-bottom:.5rem}
+.upanel p{color:var(--soft);font-size:1.05rem;line-height:1.45}
+.upanel p.note{color:var(--muted);font-size:.95rem;margin-top:.6rem;min-height:1.4rem}
+.ubar{height:.5rem;background:var(--line);border-radius:1rem;overflow:hidden;margin:1.2rem 0 .2rem}
+.ubar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.u-btns{justify-content:center;margin-top:1.4rem}
+.u-btns button{min-width:11rem}
+.u-btns button:disabled{opacity:.5}
+#upd button:focus{outline:.22rem solid var(--accent);outline-offset:.15rem}
+</style>
+</head>
+<body class="lay-blocos bg-solido">
+<div id="bg">
+  <div class="ph-layer" data-ph="0"></div>
+  <div class="ph-layer" data-ph="1"></div>
+  <div class="scrim"></div>
+</div>
+
+<!-- Layout 1: Blocos -->
+<main class="view" id="vBlocos">
+  <div class="brow" id="rowTop">
+    <section class="card" id="clock" data-w="clock">
+      <div><div class="church js-church"></div><div class="greet js-greet">Olá</div></div>
+      <div>
+        <div class="time num js-time" data-sec="1">--:--</div>
+        <div class="date js-date"></div>
+      </div>
+      <div class="hint"><kbd>OK</kbd> configurar · <kbd>◀ ▶</kbd> avisos · <kbd>▲ ▼</kbd> missionários</div>
+    </section>
+    <section class="card" id="weather" data-w="weather">
+      <h2><span id="wTitle">Tempo</span><span id="wUpd"></span></h2>
+      <div class="body" id="wBody"><div class="empty">Carregando previsão…</div></div>
+    </section>
+    <section class="card" id="agenda" data-w="agenda">
+      <h2><span>Próximos eventos</span><span id="agCount"></span></h2>
+      <div class="body" id="agBody"></div>
+    </section>
+  </div>
+  <div class="brow" id="rowBot">
+    <section class="card" id="avisos" data-w="avisos">
+      <h2><span>Avisos</span><span id="avDots" class="dots"></span></h2>
+      <div class="body" id="avBody"></div>
+    </section>
+    <section class="card" id="miss" data-w="miss">
+      <h2><span>Nossos missionários</span><span id="msDots" class="dots"></span></h2>
+      <div class="body" id="msBody"></div>
+    </section>
+    <section class="card" id="photos" data-w="photos">
+      <div class="ph-layer" data-ph="0"></div>
+      <div class="ph-layer" data-ph="1"></div>
+      <div class="empty ph-empty js-phempty">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="12" width="52" height="40" rx="6"/><circle cx="22" cy="26" r="5"/><path d="M8 46l14-12 10 8 10-10 14 12"/></svg>
+        <div>Nenhuma foto ainda</div>
+        <div class="note js-phhow"></div>
+      </div>
+    </section>
+  </div>
+  <div class="allhidden hidden" id="allHidden">Nenhum bloco escolhido. Aperte OK para escolher o que aparece na tela.</div>
+</main>
+
+<!-- Layout 2: Porta-retratos -->
+<main class="view" id="vRetrato">
+  <div class="r-top">
+    <div data-w="clock"><div class="r-church js-church"></div><div class="r-time num js-time">--:--</div><div class="r-date js-date"></div></div>
+    <div class="js-wmini" data-w="weather"></div>
+  </div>
+  <div class="r-empty js-phempty">
+    <div>As fotos da igreja aparecem aqui em tela cheia.</div>
+    <div class="note js-phhow" style="color:rgba(255,255,255,.85)"></div>
+  </div>
+  <div class="r-bottom">
+    <div class="r-av js-avmini-big" data-w="avisos"></div>
+    <div class="r-side">
+      <div class="chip js-msmini" data-w="miss"></div>
+      <div class="chip js-agmini" data-w="agenda"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Layout 3: Minimalista -->
+<main class="view" id="vMinimal">
+  <div class="m-center">
+    <div class="m-church js-church" data-w="clock"></div>
+    <div class="m-greet js-greet" data-w="clock"></div>
+    <div class="m-time num js-time" data-w="clock">--:--</div>
+    <div class="m-date js-date" data-w="clock"></div>
+    <div class="m-weather js-wmini" data-w="weather"></div>
+  </div>
+  <div class="m-bar">
+    <div class="chip js-agmini" data-w="agenda"></div>
+    <div class="chip js-msmini" data-w="miss"></div>
+    <div class="chip m-av js-avmini" data-w="avisos"></div>
+  </div>
+</main>
+
+<!-- Layout 4: Mapa dos missionários -->
+<main class="view" id="vMapa">
+  <div class="mp-stage" id="mpStage"></div>
+  <div class="mp-shade"></div>
+  <svg class="mp-arc" id="mpArc"><path id="mpArcPath" pathLength="1" d=""/></svg>
+  <div class="mp-marks" id="mpMarks"></div>
+  <div class="mp-top"><div class="mp-church js-church"></div><div class="mp-clock" data-w="clock"><div class="t num js-time">--:--</div><div class="d js-date"></div></div></div>
+  <div class="mp-title" id="mpTitle"></div>
+  <div class="mp-card" id="mpCard"></div>
+  <div class="mp-aviso" id="mpAviso"></div>
+  <div class="mp-empty hidden" id="mpEmpty"></div>
+</main>
+
+<div class="k-hint" id="kHint"><kbd>OK</kbd> configurações</div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay hidden" id="upd">
+  <div class="upanel">
+    <div class="u-ico">↑</div>
+    <h2>Nova versão disponível</h2>
+    <p id="updText"></p>
+    <div class="ubar hidden" id="updBarW"><i id="updBar"></i></div>
+    <p class="note" id="updMsg"></p>
+    <div class="row u-btns"><button id="updLater">Depois</button><button class="primary" id="updNow">Atualizar agora</button></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="settings">
+  <div class="panel">
+    <div class="p-head">
+      <div><h1 id="setTitle">Configurações</h1><div class="lead" id="setLead"></div></div>
+      <div class="steps" id="steps"></div>
+    </div>
+    <div class="p-body">
+      <nav class="sidenav" id="side"></nav>
+      <div class="panes" id="panes">
+
+        <section class="pane" data-pane="celular">
+          <h3>Configure pelo celular</h3>
+          <div class="desc">É o jeito mais fácil: cadastre avisos e missionários pelo celular e eles aparecem aqui na hora.</div>
+          <div class="phone" id="phoneBox">
+            <div class="qr" id="qrBox"></div>
+            <div>
+              <div class="phone-t">Aponte a câmera do celular para o código</div>
+              <div class="note">O celular precisa estar no mesmo Wi-Fi da TV. Por lá você cadastra avisos (com data, hora, local e cartaz), missionários (com foto e motivos de oração), envia fotos e muda o visual.</div>
+              <div class="mono" id="phoneUrl"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="igreja">
+          <h3>Igreja</h3>
+          <div class="desc">O nome aparece junto do relógio. A cidade é usada na previsão do tempo.</div>
+          <div class="group">
+            <label>Nome da igreja</label>
+            <div class="cur" id="churchCur"></div>
+            <div class="row"><input id="churchInput" data-f placeholder="Ex.: Igreja Batista Central"><button data-f id="churchSave">Salvar</button></div>
+          </div>
+          <div class="group">
+            <label>Cidade</label>
+            <div class="cur" id="cityCur"></div>
+            <div class="row"><input id="cityInput" data-f placeholder="Digite outra cidade"><button data-f id="citySearch">Buscar</button></div>
+            <div class="list" id="cityList"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="avisos">
+          <h3>Avisos</h3>
+          <div class="desc">Pelo celular você coloca data, hora, local, cartaz e até quando o aviso aparece. Aqui dá para adicionar um aviso rápido ou remover.</div>
+          <div class="group">
+            <label>Avisos cadastrados</label>
+            <div class="list mine" id="tvAvisos"></div>
+          </div>
+          <div class="group">
+            <label>Aviso rápido</label>
+            <div class="row"><input id="avTitle" data-f placeholder="Título (ex.: Culto de Santa Ceia)"></div>
+            <div class="row" style="margin-top:.6rem"><input id="avText" data-f placeholder="Texto (opcional)"><button data-f id="avAdd">Adicionar</button></div>
+          </div>
+          <div class="group">
+            <label>Tempo de cada slide na tela</label>
+            <div class="chips" id="tempoChips"></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="missionarios">
+          <h3>Missionários</h3>
+          <div class="desc">Cadastre pelo celular: lá você escolhe a foto e procura a cidade do campo, para o mapa dar zoom no lugar certo.</div>
+          <div class="list mine" id="tvMiss"></div>
+        </section>
+
+        <section class="pane" data-pane="aniv">
+          <h3>Aniversariantes</h3>
+          <div class="desc">Cadastre pelo celular, um por um ou vários de uma vez (aba Aniversários). Aqui você escolhe o período e pode remover.</div>
+          <div class="group"><label>Mostrar na TV</label><div class="chips"><button data-f id="anMes">Aniversariantes do mês</button><button data-f id="anSem">Aniversariantes da semana</button></div></div>
+          <div class="group"><label>Cadastrados</label><div class="list mine" id="tvAniv"></div></div>
+        </section>
+
+        <section class="pane" data-pane="layout">
+          <h3>Layout</h3>
+          <div class="desc">Como as informações ficam organizadas na tela.</div>
+          <div class="layouts" id="layoutCards"></div>
+        </section>
+
+        <section class="pane" data-pane="mostrar">
+          <h3>O que aparece na tela</h3>
+          <div class="desc">Ligue só o que você quer ver. Dá para mudar quando quiser.</div>
+          <div class="toggles" id="showToggles"></div>
+          <div class="note" id="showNote" style="margin-top:1rem"></div>
+        </section>
+
+        <section class="pane" data-pane="cores">
+          <h3>Cores e fundo</h3>
+          <div class="desc">Escolha o tema, a cor de destaque e o que fica atrás das informações.</div>
+          <div class="group"><label>Tema</label><div class="chips" id="themeChips"></div></div>
+          <div class="group"><label>Cor de destaque</label><div class="chips" id="accentChips"></div></div>
+          <div class="group"><label>Fundo</label><div class="chips" id="bgChips"></div><div class="note" id="bgNote" style="margin-top:.7rem"></div></div>
+        </section>
+
+        <section class="pane" data-pane="fotos">
+          <h3>Fotos</h3>
+          <div class="note" id="phInfo"></div>
+          <div class="group" style="margin-top:1rem">
+            <label>Pasta do Google Drive (opcional)</label>
+            <div class="cur" id="driveCur"></div>
+            <div class="row"><input id="driveInput" data-f placeholder="Cole o link da pasta compartilhada"><button data-f id="driveSave">Salvar</button></div>
+            <div class="row" style="margin-top:.6rem"><input id="driveKeyInput" data-f placeholder="Chave da API do Google (opcional)"><button data-f id="driveKeySave">Salvar</button></div>
+          </div>
+        </section>
+
+        <section class="pane" data-pane="sobre">
+          <h3>Atualizações</h3>
+          <div class="desc">O app procura versões novas sozinho sempre que abre. Você também pode procurar agora.</div>
+          <div class="cur" id="verCur"></div>
+          <div class="note" id="updStatus"></div>
+          <div class="chips" style="margin-top:1.2rem"><button data-f id="updCheck">Procurar atualização</button><button data-f class="on hidden" id="updGo">Atualizar agora</button></div>
+        </section>
+
+        <section class="pane" data-pane="tela">
+          <h3>Tela</h3>
+          <div class="group">
+            <label>Escurecer a tela à noite (23h às 6h)</label>
+            <div class="chips"><button data-f id="nightOn">Ligado</button><button data-f id="nightOff">Desligado</button></div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+    <div class="p-foot">
+      <button data-f id="prevBtn">Voltar</button>
+      <div class="fh" id="footHint"></div>
+      <button data-f class="primary" id="nextBtn">Concluir</button>
+    </div>
+  </div>
+</div>
+
+<script src="qrcode.js"></script>
+<script src="config.js"></script>
+<script src="mapa.js"></script>
+<script src="fotos/lista.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+var store = {
+  get: function(k, d){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+function cacheSet(k, d){ store.set("igreja.cache." + k, d); }
+function cacheGet(k){ return store.get("igreja.cache." + k, null); }
+var IS_APP = !!(window.PainelAndroid);
+
+/* ---------- Configurações ---------- */
+var DEFAULTS = {
+  igreja: "",
+  city: { name: "São Paulo", region: "São Paulo", lat: -23.5475, lon: -46.6361 },
+  avisos: [], missionarios: [], aniversariantes: [], anivPeriodo: "mes", tempo: 12,
+  night: true, onboarded: false,
+  layout: "mapa", theme: "grafite", accent: "ambar", bg: "solido",
+  show: { clock: true, weather: true, agenda: true, avisos: true, miss: true, aniv: true, photos: true }
+};
+var CFG = window.PAINEL_CONFIG || {};
+DEFAULTS.driveFolder = CFG.driveFolder || ""; DEFAULTS.driveKey = CFG.driveKey || "";
+if (CFG.igreja) DEFAULTS.igreja = CFG.igreja;
+var S = Object.assign({}, DEFAULTS, store.get("igreja.settings", {}));
+if (!S.driveFolder && CFG.driveFolder) S.driveFolder = CFG.driveFolder;
+if (!S.driveKey && CFG.driveKey) S.driveKey = CFG.driveKey;
+function cleanData(){
+  if (!Array.isArray(S.avisos)) S.avisos = [];
+  if (!Array.isArray(S.missionarios)) S.missionarios = [];
+  if (!Array.isArray(S.aniversariantes)) S.aniversariantes = [];
+  S.aniversariantes = S.aniversariantes.filter(function(p){ return p && p.nome && /^\d{1,2}\/\d{1,2}$/.test(p.dia || ""); });
+  if (S.anivPeriodo !== "semana") S.anivPeriodo = "mes";
+  S.avisos = S.avisos.filter(function(a){ return a && (a.titulo || a.img); });
+  S.missionarios = S.missionarios.filter(function(m){ return m && m.nome; });
+  if (!(+S.tempo >= 5)) S.tempo = 12;
+}
+cleanData();
+function saveSettings(){
+  store.set("igreja.settings", S);
+  if (IS_APP && window.PainelAndroid.saveSettings){ try { window.PainelAndroid.saveSettings(JSON.stringify(S)); } catch(e){} }
+}
+function newId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function mediaUrl(name){
+  if (!name) return "";
+  if (/^(https?:|file:|content:|data:)/.test(name)) return name;
+  try { if (IS_APP && window.PainelAndroid.mediaBase) return window.PainelAndroid.mediaBase() + encodeURIComponent(name); } catch(e){}
+  return "midia/" + encodeURIComponent(name);
+}
+
+/* ---------- Rede ---------- */
+function fetchRaw(url, ms){
+  var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctrl) ctrl.abort(); }, ms || 12000);
+  return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function(r){
+    clearTimeout(timer);
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r;
+  }, function(e){ clearTimeout(timer); throw e; });
+}
+function fetchJSON(url){ return fetchRaw(url).then(function(r){ return r.json(); }); }
+function fetchText(url){ return fetchRaw(url).then(function(r){ return r.text(); }); }
+
+/* ---------- Datas ---------- */
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function hhmm(d){ return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+function wkShort(d){ return new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(d).replace(".", ""); }
+function wkLong(d){ return new Intl.DateTimeFormat("pt-BR", { weekday: "long" }).format(d); }
+function monShort(d){ return new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(d).replace(".", ""); }
+function ddmm(d){ return pad(d.getDate()) + "/" + pad(d.getMonth() + 1); }
+function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function todayStr(){ return ymd(new Date()); }
+function parseYmd(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+function dayDiff(d){ return Math.round((new Date(d).setHours(0,0,0,0) - new Date().setHours(0,0,0,0)) / 864e5); }
+function hora(h){ var m = /^(\d{1,2}):(\d{2})/.exec(h || ""); if (!m) return ""; return +m[1] + "h" + (m[2] === "00" ? "" : m[2]); }
+function dayLabel(d){
+  var n = dayDiff(d);
+  if (n === 0) return "Hoje";
+  if (n === 1) return "Amanhã";
+  if (n > 1 && n < 7) return cap(wkLong(d));
+  return cap(wkShort(d)) + ", " + ddmm(d);
+}
+function updatedLabel(el, d){ $(el).textContent = d ? "atualizado " + hhmm(d) : ""; }
+function dots(n, on){
+  if (n < 2) return "";
+  if (n > 8) return '<b class="num">' + (on + 1) + " / " + n + "</b>";
+  var s = ""; for (var i = 0; i < n; i++) s += '<i class="' + (i === on ? "on" : "") + '"></i>'; return s;
+}
+var ICO = {
+  cal: '<svg class="ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+  pin: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 22s7-6.1 7-12a7 7 0 0 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  cake: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 21h16v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8zM4 16c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1.5 4 0M12 11V7M12 4.5v.01"/></svg>',
+  org: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+};
+/* Diminui a letra até o texto caber no espaço */
+function fit(el, minRem){
+  if (!el || !el.offsetParent) return;
+  el.style.fontSize = "";
+  var fs = parseFloat(getComputedStyle(el).fontSize), root = parseFloat(getComputedStyle(document.documentElement).fontSize), min = minRem * root, guard = 0;
+  while (el.scrollHeight > el.clientHeight + 2 && fs > min && guard++ < 30){ fs *= .93; el.style.fontSize = fs + "px"; }
+}
+
+/* ---------- Relógio ---------- */
+function tickClock(){
+  var now = new Date(), h = now.getHours(), hm = hhmm(now);
+  [].forEach.call(document.querySelectorAll(".js-time"), function(el){
+    el.innerHTML = el.getAttribute("data-sec") ? hm + "<small>" + pad(now.getSeconds()) + "</small>" : hm;
+  });
+  setAll(".js-date", cap(new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" }).format(now)));
+  setAll(".js-greet", h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite");
+}
+function renderChurch(){
+  bindAll(".js-church", function(el){ el.textContent = S.igreja || ""; el.classList.toggle("hidden", !S.igreja); });
+}
+
+/* ---------- Ícones do tempo ---------- */
+var C_SUN = "#f5b544", C_CLOUD = "#c9d3df", C_DARK = "#8995a6", C_RAIN = "#6cb6ff";
+var CLOUD = "M19 48h28a11 11 0 0 0 1-22 15 15 0 0 0-29-3 12.5 12.5 0 0 0 0 25z";
+function sunSvg(cx, cy, r){
+  var rays = "";
+  for (var i = 0; i < 8; i++){
+    var a = i * Math.PI / 4, x1 = cx + Math.cos(a) * (r + 4), y1 = cy + Math.sin(a) * (r + 4), x2 = cx + Math.cos(a) * (r + 9), y2 = cy + Math.sin(a) * (r + 9);
+    rays += '<line x1="' + x1.toFixed(1) + '" y1="' + y1.toFixed(1) + '" x2="' + x2.toFixed(1) + '" y2="' + y2.toFixed(1) + '" stroke="' + C_SUN + '" stroke-width="3.5" stroke-linecap="round"/>';
+  }
+  return rays + '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + C_SUN + '"/>';
+}
+var MOON = '<path d="M40 12a20 20 0 1 0 14 30A17 17 0 0 1 40 12z" fill="#e6dcb8"/>';
+function kind(code){
+  if (code <= 1) return "clear";
+  if (code === 2) return "partly";
+  if (code === 3) return "cloud";
+  if (code === 45 || code === 48) return "fog";
+  if (code >= 95) return "storm";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  return "rain";
+}
+function icon(code, isDay){
+  var k = kind(code), s = '<svg viewBox="0 0 64 64" aria-hidden="true">';
+  if (k === "clear") s += isDay ? sunSvg(32, 32, 12) : MOON;
+  else if (k === "partly") s += (isDay ? sunSvg(22, 22, 9) : '<path d="M28 6a14 14 0 1 0 10 21A12 12 0 0 1 28 6z" fill="#e6dcb8"/>') + '<path d="' + CLOUD + '" fill="' + C_CLOUD + '" transform="translate(4 6) scale(.9)"/>';
+  else if (k === "cloud") s += '<path d="' + CLOUD + '" fill="' + C_DARK + '" transform="translate(10 -4) scale(.75)"/><path d="' + CLOUD + '" fill="' + C_CLOUD + '" transform="translate(0 4)"/>';
+  else if (k === "fog") s += '<path d="' + CLOUD + '" fill="' + C_DARK + '" transform="translate(0 -8)"/><g stroke="' + C_CLOUD + '" stroke-width="3.5" stroke-linecap="round"><line x1="10" y1="48" x2="54" y2="48"/><line x1="16" y1="56" x2="48" y2="56"/></g>';
+  else {
+    s += '<path d="' + CLOUD + '" fill="' + (k === "storm" ? C_DARK : C_CLOUD) + '" transform="translate(0 -8)"/>';
+    if (k === "rain") s += '<g stroke="' + C_RAIN + '" stroke-width="3.5" stroke-linecap="round"><line x1="22" y1="46" x2="19" y2="56"/><line x1="33" y1="46" x2="30" y2="56"/><line x1="44" y1="46" x2="41" y2="56"/></g>';
+    if (k === "snow") s += '<g fill="#e8f0fa"><circle cx="21" cy="50" r="3"/><circle cx="33" cy="55" r="3"/><circle cx="45" cy="50" r="3"/></g>';
+    if (k === "storm") s += '<path d="M34 40l-9 13h7l-4 10 12-15h-7l5-8z" fill="' + C_SUN + '"/>';
+  }
+  return s + "</svg>";
+}
+var DESC = {0:"Céu limpo",1:"Predomínio de sol",2:"Parcialmente nublado",3:"Nublado",45:"Neblina",48:"Neblina",51:"Garoa fraca",53:"Garoa",55:"Garoa forte",56:"Garoa congelante",57:"Garoa congelante",61:"Chuva fraca",63:"Chuva",65:"Chuva forte",66:"Chuva congelante",67:"Chuva congelante",71:"Neve fraca",73:"Neve",75:"Neve forte",77:"Neve",80:"Pancadas fracas",81:"Pancadas de chuva",82:"Pancadas fortes",85:"Neve",86:"Neve forte",95:"Trovoadas",96:"Trovoadas com granizo",99:"Trovoadas com granizo"};
+
+/* ---------- Tempo ---------- */
+var WX = null;
+function weatherKey(){ return "weather:" + S.city.lat + "," + S.city.lon; }
+function loadWeather(){
+  $("#wTitle").textContent = "Tempo · " + S.city.name;
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + S.city.lat + "&longitude=" + S.city.lon +
+    "&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5";
+  return fetchJSON(url).then(function(d){
+    d._at = Date.now(); cacheSet(weatherKey(), d); renderWeather(d);
+  }).catch(function(){
+    var c = cacheGet(weatherKey());
+    if (c) renderWeather(c); else $("#wBody").innerHTML = '<div class="empty">Previsão indisponível no momento</div>';
+  });
+}
+function renderWeather(d){
+  var c = d.current, dl = d.daily;
+  var html = '<div class="w-now"><div class="w-icon">' + icon(c.weather_code, c.is_day) + '</div>' +
+    '<div><div class="w-temp num">' + Math.round(c.temperature_2m) + '°</div><div class="w-desc">' + (DESC[c.weather_code] || "") + '</div></div>' +
+    '<div class="w-meta"><div>Máx/mín <b class="num">' + Math.round(dl.temperature_2m_max[0]) + '° / ' + Math.round(dl.temperature_2m_min[0]) + '°</b></div>' +
+    '<div>Sensação <b class="num">' + Math.round(c.apparent_temperature) + '°</b></div>' +
+    '<div>Umidade <b class="num">' + Math.round(c.relative_humidity_2m) + '%</b></div>' +
+    '<div>Chuva hoje <b class="num">' + (dl.precipitation_probability_max[0] == null ? "–" : dl.precipitation_probability_max[0] + "%") + '</b></div></div></div>' +
+    '<div class="w-days">';
+  for (var i = 1; i < Math.min(5, dl.time.length); i++){
+    var day = new Date(dl.time[i] + "T12:00:00");
+    var p = dl.precipitation_probability_max[i];
+    html += '<div class="w-day"><div class="d">' + (i === 1 ? "amanhã" : wkShort(day)) + '</div>' + icon(dl.weather_code[i], 1) +
+      '<div class="t num"><b>' + Math.round(dl.temperature_2m_max[i]) + '°</b> <span>' + Math.round(dl.temperature_2m_min[i]) + '°</span></div>' +
+      '<div class="r num">' + (p == null ? "&nbsp;" : "☂ " + p + "%") + '</div></div>';
+  }
+  $("#wBody").innerHTML = html + "</div>";
+  updatedLabel("#wUpd", d._at ? new Date(d._at) : null);
+  WX = d; renderWeatherMini();
+}
+
+/* ---------- Avisos ---------- */
+/* Um aviso aparece até a data "ate"; sem ela, até o dia do evento; sem data nenhuma, até ser removido. */
+function avisoAtivo(a, today){
+  if (a.de && a.de > today) return false;
+  if (a.ate) return a.ate >= today;
+  if (a.data) return a.data >= today;
+  return true;
+}
+function activeAvisos(){
+  var t = todayStr();
+  var list = S.avisos.filter(function(a){ return avisoAtivo(a, t); });
+  var dest = list.filter(function(a){ return a.destaque; }), rest = list.filter(function(a){ return !a.destaque; });
+  return dest.concat(rest);
+}
+function avisoWhen(a){
+  var d = parseYmd(a.data); if (!d) return "";
+  return dayLabel(d) + (a.hora ? " · " + hora(a.hora) : "");
+}
+var avIdx = 0, avTimer = null;
+function avisoSlideHtml(a, big){
+  var img = mediaUrl(a.img), hasText = !!(a.texto && a.texto.trim());
+  var meta = "", when = avisoWhen(a);
+  if (when) meta += '<span class="when">' + ICO.cal + esc(when) + '</span>';
+  if (a.local) meta += '<span>' + ICO.pin + esc(a.local) + '</span>';
+  return '<div class="av-slide' + (img && !hasText ? " only-img" : "") + '">' +
+    (img ? '<div class="av-img" style="background-image:url(&quot;' + esc(img) + '&quot;)"></div>' : "") +
+    '<div class="av-main">' + (a.destaque ? '<div class="av-tag">Destaque</div>' : "") +
+    '<div class="av-title">' + esc(a.titulo || "") + '</div>' +
+    (hasText ? '<div class="av-text">' + esc(a.texto.trim()) + '</div>' : (big ? "" : '<div style="flex:1"></div>')) +
+    (meta ? '<div class="av-meta">' + meta + '</div>' : "") + '</div></div>';
+}
+function emptyHow(what){
+  var pi = phoneInfo();
+  if (pi) return '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>' + what + '</b>.</div></div>';
+  return "Aperte <b>OK</b> no controle para cadastrar.";
+}
+function renderAvisos(){
+  var list = activeAvisos();
+  if (!list.length){
+    $("#avBody").innerHTML = '<div class="empty"><div>Nenhum aviso no momento</div><div class="note">' + emptyHow("Avisos") + '</div></div>';
+    $("#avDots").innerHTML = ""; renderAvisosMini(); return;
+  }
+  if (avIdx >= list.length) avIdx = 0;
+  $("#avBody").innerHTML = avisoSlideHtml(list[avIdx], false);
+  $("#avDots").innerHTML = dots(list.length, avIdx);
+  fit($("#avBody .av-text"), 1);
+  renderAvisosMini();
+}
+function stepAvisos(dir, manual){
+  var n = activeAvisos().length;
+  if (n > 1){ avIdx = (avIdx + dir + n) % n; renderAvisos(); }
+  if (manual){ clearInterval(avTimer); avTimer = setInterval(function(){ stepAvisos(1); }, S.tempo * 1000); }
+}
+function restartAvTimer(){ clearInterval(avTimer); avTimer = setInterval(function(){ stepAvisos(1); }, S.tempo * 1000); }
+
+/* ---------- Agenda (avisos com data + aniversários dos missionários) ---------- */
+function bdayNext(m){
+  var x = /^(\d{1,2})\/(\d{1,2})/.exec(m.aniv || ""); if (!x) return null;
+  var now = new Date(), d = new Date(now.getFullYear(), +x[2] - 1, +x[1]);
+  if (dayDiff(d) < 0) d = new Date(now.getFullYear() + 1, +x[2] - 1, +x[1]);
+  return d;
+}
+function agendaItems(){
+  var t = todayStr(), out = [];
+  S.avisos.forEach(function(a){
+    var d = parseYmd(a.data);
+    if (d && a.data >= t && avisoAtivo(a, t)) out.push({ d: d, h: a.hora || "", title: a.titulo, sub: a.local || "" });
+  });
+  S.missionarios.forEach(function(m){
+    var d = bdayNext(m);
+    if (d && dayDiff(d) <= 14) out.push({ d: d, h: "", title: "Aniversário: " + m.nome, sub: m.campo || "", bday: true });
+  });
+  if (S.show.aniv) S.aniversariantes.forEach(function(p){
+    var d = bdayNext({ aniv: p.dia });
+    if (d && dayDiff(d) <= 7) out.push({ d: d, h: "", title: "Aniversário: " + p.nome, sub: "", bday: true });
+  });
+  return out.sort(function(a, b){ return a.d - b.d || (a.h < b.h ? -1 : a.h > b.h ? 1 : 0); });
+}
+function dbox(d){ return '<div class="dbox' + (dayDiff(d) === 0 ? " today" : "") + '"><b class="num">' + d.getDate() + '</b><small>' + esc(monShort(d)) + '</small></div>'; }
+function renderAgenda(){
+  var items = agendaItems();
+  $("#agCount").textContent = items.length > 4 ? "+" + (items.length - 4) + " depois" : "";
+  if (!items.length){
+    $("#agBody").innerHTML = '<div class="empty">Nenhum evento com data marcada.<div class="note">Avisos com data aparecem aqui.</div></div>';
+  } else {
+    $("#agBody").innerHTML = '<ul class="ag-list">' + items.slice(0, 4).map(function(e){
+      var when = dayLabel(e.d) + (e.h ? " · " + hora(e.h) : "");
+      return '<li>' + dbox(e.d) + '<div class="ag-t"><b>' + esc(e.title) + '</b><small><em>' + esc(when) + '</em>' + (e.sub ? " · " + esc(e.sub) : "") + '</small></div></li>';
+    }).join("") + "</ul>";
+  }
+  renderAgendaMini();
+}
+
+/* ---------- Missionários ---------- */
+var msIdx = 0, msTimer = null;
+function initials(n){ return esc(String(n || "?").trim().split(/\s+/).filter(function(w){ return w.length > 2 || /^[A-ZÀ-Ú]/.test(w); }).slice(0, 2).map(function(w){ return w.charAt(0); }).join("").toUpperCase() || "?"); }
+function bdayLabel(m){
+  var d = bdayNext(m); if (!d) return "";
+  var n = dayDiff(d);
+  if (n === 0) return "Aniversário hoje!";
+  if (n === 1) return "Aniversário amanhã";
+  if (n <= 14) return "Aniversário " + (n < 7 ? cap(wkLong(d)).toLowerCase() : "dia " + ddmm(d));
+  return "";
+}
+function msPhoto(m, cls){
+  var src = mediaUrl(m.foto);
+  if (!src) return '<div class="' + cls + ' ph">' + initials(m.nome) + '</div>';
+  return '<img class="' + cls + '" src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<div class=&quot;' + cls + ' ph&quot;>' + initials(m.nome) + '</div>\'">';
+}
+function renderMiss(){
+  var list = S.missionarios;
+  if (!list.length){
+    $("#msBody").innerHTML = '<div class="empty"><div>Nenhum missionário cadastrado</div><div class="note">' + emptyHow("Missionários") + '</div></div>';
+    $("#msDots").innerHTML = ""; renderMissMini(); return;
+  }
+  if (msIdx >= list.length) msIdx = 0;
+  var m = list[msIdx], bd = bdayLabel(m), org = [m.org, m.desde ? "desde " + m.desde : ""].filter(Boolean).join(" · ");
+  var html = '<div class="ms-slide"><div class="ms-head">' + msPhoto(m, "ms-photo") + '<div style="min-width:0">' +
+    '<div class="ms-name">' + esc(m.nome) + '</div>' +
+    (m.campo ? '<div class="ms-field">' + ICO.pin + esc(m.campo) + '</div>' : "") +
+    (org ? '<div class="ms-org">' + esc(org) + '</div>' : "") +
+    (bd ? '<div class="ms-bday">' + ICO.cake + esc(bd) + '</div>' : "") + '</div></div>';
+  if (m.sobre && m.sobre.trim()) html += '<div class="ms-about"><div class="sub">Motivos de oração</div><div class="ms-text">' + esc(m.sobre.trim()) + '</div></div>';
+  $("#msBody").innerHTML = html + "</div>";
+  $("#msDots").innerHTML = dots(list.length, msIdx);
+  fit($("#msBody .ms-text"), .95);
+  renderMissMini();
+}
+function stepMiss(dir, manual){
+  var n = S.missionarios.length;
+  if (n > 1){ msIdx = (msIdx + dir + n) % n; renderMiss(); }
+  if (manual){ clearInterval(msTimer); msTimer = setInterval(function(){ stepMiss(1); }, 15e3); }
+}
+function renderContent(){ renderAvisos(); renderAgenda(); renderMiss(); }
+
+
+/* ---------- Aniversariantes ---------- */
+var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+function bdDate(p, year){ var x = /^(\d{1,2})\/(\d{1,2})$/.exec(p.dia || ""); return x ? new Date(year, +x[2] - 1, +x[1]) : null; }
+/* Lista do período (mês atual ou semana de domingo a sábado), em ordem de data */
+function anivPeriod(){
+  var now = new Date(), y = now.getFullYear(), out = [], title, start, end;
+  if (S.anivPeriodo === "semana"){
+    start = new Date(y, now.getMonth(), now.getDate() - now.getDay()); end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    title = "Aniversariantes da semana";
+  } else {
+    start = new Date(y, now.getMonth(), 1); end = new Date(y, now.getMonth() + 1, 0);
+    title = "Aniversariantes de " + MESES[now.getMonth()];
+  }
+  S.aniversariantes.forEach(function(p){
+    [start.getFullYear(), end.getFullYear()].filter(function(v, i, a){ return a.indexOf(v) === i; }).forEach(function(yy){
+      var d = bdDate(p, yy); if (d && d >= start && d <= end) out.push({ p: p, d: d });
+    });
+  });
+  out.sort(function(a, b){ return a.d - b.d || a.p.nome.localeCompare(b.p.nome); });
+  return { title: title, items: out };
+}
+function anivPages(){
+  var per = anivPeriod(), n = per.items.length, size = 12, pages = [];
+  for (var i = 0; i < n; i += size) pages.push({ title: per.title, items: per.items.slice(i, i + size), page: pages.length });
+  pages.forEach(function(pg){ pg.total = pages.length; });
+  return pages;
+}
+function anivSlideHtml(pg){
+  var n = pg.items.length, big = n <= 3, cols = big ? n : n <= 4 ? 2 : n <= 9 ? 3 : 4;
+  var anyToday = pg.items.some(function(x){ return dayDiff(x.d) === 0; });
+  var html = '<div class="bd-wrap"><div class="bd-head"><div class="bd-ico">' + ICO.cake + '</div><div><h1>' + esc(pg.title) + '</h1><p>' +
+    (anyToday ? "Hoje tem aniversário! Parabéns e que Deus abençoe sua vida." : "Parabéns! Que Deus abençoe sua vida.") + '</p></div>' +
+    (pg.total > 1 ? '<div class="pg num">' + (pg.page + 1) + " / " + pg.total + "</div>" : "") + '</div>' +
+    '<div class="bd-grid' + (big ? " big" : "") + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">';
+  pg.items.forEach(function(x, i){
+    var dd = dayDiff(x.d), src = mediaUrl(x.p.foto);
+    var when = dd === 0 ? "Hoje!" : dd === 1 ? "Amanhã · " + ddmm(x.d) : S.anivPeriodo === "semana" ? cap(wkLong(x.d)) + " · " + ddmm(x.d) : "Dia " + x.d.getDate() + " · " + wkLong(x.d);
+    html += '<div class="bd-card' + (dd === 0 ? " today" : dd < 0 ? " past" : "") + '" style="animation-delay:' + (i * .06).toFixed(2) + 's">' +
+      (src ? '<img class="ph" src="' + esc(src) + '" alt="">' : '<div class="ph">' + initials(x.p.nome) + '</div>') +
+      '<div class="tx"><b>' + esc(x.p.nome) + '</b><small>' + esc(when) + '</small></div></div>';
+  });
+  return html + "</div></div>";
+}
+
+/* ---------- Mapa dos missionários (layout "mapa") ---------- */
+var M = window.MAPA || null;
+var MP = { on: false, cam: null, steps: [], si: -1, timer: null, raf: 0, marks: {}, home: null, arcTo: null, arcP: 0, k: 1, tx: 0, ty: 0 };
+function mpProj(lat, lon){
+  var la = Math.max(M.BOT - 2, Math.min(M.TOP, +lat));
+  return [(+lon + 180) / 360 * M.W, M.Y0 - M.R * 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * la * Math.PI / 180))];
+}
+function hasGeo(m){ return m && isFinite(parseFloat(m.lat)) && isFinite(parseFloat(m.lon)) && m.lat !== "" && m.lon !== ""; }
+function mpSize(){ var v = $("#vMapa"); return { w: v.clientWidth || innerWidth, h: v.clientHeight || innerHeight }; }
+/* Câmera = [x, y, largura visível], em unidades do mapa (como o zoom do d3) */
+function worldCam(){ var z = mpSize(), k = Math.min(z.w / M.W, z.h / M.H) * 1.02; return [M.W / 2, M.H / 2 + 40, z.w / k]; }
+function targetCam(p){ var z = mpSize(), k0 = Math.min(z.w / M.W, z.h / M.H), w = z.w / (k0 * 4.6); return [p[0] - w * 0.16, p[1], w]; }
+function mpApply(c){
+  var z = mpSize(), k = z.w / c[2];
+  MP.k = k; MP.tx = z.w / 2 - c[0] * k; MP.ty = z.h / 2 - c[1] * k;
+  $("#mpStage").style.transform = "translate(" + MP.tx.toFixed(1) + "px," + MP.ty.toFixed(1) + "px) scale(" + k.toFixed(5) + ")";
+  Object.keys(MP.marks).forEach(function(id){
+    var mk = MP.marks[id], x = mk.p[0] * k + MP.tx, y = mk.p[1] * k + MP.ty;
+    mk.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
+  });
+  mpArc();
+}
+function mpArc(){
+  var path = $("#mpArcPath");
+  if (!MP.home || !MP.arcTo || MP.arcP <= 0){ path.setAttribute("d", ""); return; }
+  var k = MP.k, a = [MP.home[0] * k + MP.tx, MP.home[1] * k + MP.ty], b = [MP.arcTo[0] * k + MP.tx, MP.arcTo[1] * k + MP.ty];
+  var dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy);
+  if (d < 30){ path.setAttribute("d", ""); return; }
+  var cx = (a[0] + b[0]) / 2 + dy * .25, cy = (a[1] + b[1]) / 2 - Math.abs(dx) * .25 - d * .08;
+  path.setAttribute("d", "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + b[0].toFixed(1) + " " + b[1].toFixed(1));
+  path.style.strokeDasharray = Math.min(1, MP.arcP).toFixed(3) + " 1";
+}
+/* Zoom suave entre dois pontos (van Wijk & Nuij, mesma ideia do d3.interpolateZoom) */
+function zoomPath(p0, p1){
+  var rho = Math.SQRT2, rho2 = 2, rho4 = 4;
+  function cosh(x){ return ((x = Math.exp(x)) + 1 / x) / 2; }
+  function sinh(x){ return ((x = Math.exp(x)) - 1 / x) / 2; }
+  function tanh(x){ return ((x = Math.exp(2 * x)) - 1) / (x + 1); }
+  var ux0 = p0[0], uy0 = p0[1], w0 = p0[2], ux1 = p1[0], uy1 = p1[1], w1 = p1[2], dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy, f, S;
+  if (d2 < 1e-6){
+    S = Math.log(w1 / w0) / rho;
+    f = function(t){ return [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)]; };
+  } else {
+    var d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + rho4 * d2) / (2 * w0 * rho2 * d1), b1 = (w1 * w1 - w0 * w0 - rho4 * d2) / (2 * w1 * rho2 * d1),
+        r0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), r1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1);
+    S = (r1 - r0) / rho;
+    f = function(t){ var s = t * S, c0 = cosh(r0), u = w0 / (rho2 * d1) * (c0 * tanh(rho * s + r0) - sinh(r0)); return [ux0 + u * dx, uy0 + u * dy, w0 * c0 / cosh(rho * s + r0)]; };
+  }
+  f.S = Math.abs(S); return f;
+}
+function ease(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+function mpFly(to, arc, done){
+  cancelAnimationFrame(MP.raf);
+  var from = MP.cam || worldCam(), f = zoomPath(from, to), dur = Math.max(1600, Math.min(4200, f.S * 1250)), t0 = 0, stage = $("#mpStage");
+  if (Math.abs(from[0] - to[0]) < 1 && Math.abs(from[1] - to[1]) < 1 && Math.abs(from[2] / to[2] - 1) < .01) dur = 300;
+  MP.arcTo = arc; MP.arcP = 0;
+  stage.classList.add("moving");
+  function frame(now){
+    if (!MP.on) return;
+    if (!t0) t0 = now;
+    var p = Math.min(1, (now - t0) / dur), c = f(ease(p));
+    MP.cam = c; MP.arcP = arc ? Math.max(0, (p - .25) / .7) : 0; mpApply(c);
+    if (p < 1) MP.raf = requestAnimationFrame(frame);
+    else { MP.cam = to; mpApply(to); stage.classList.remove("moving"); if (done) done(); }
+  }
+  MP.raf = requestAnimationFrame(frame);
+}
+function mpBuild(){
+  if (!M) return;
+  var st = $("#mpStage");
+  if (!st.firstChild){
+    st.style.width = M.W + "px"; st.style.height = M.H + "px";
+    st.innerHTML = '<svg width="' + M.W + '" height="' + M.H + '" viewBox="0 0 ' + M.W + " " + M.H + '"><path class="mp-land" d="' + M.land + '"/><path class="mp-borders" d="' + M.borders + '"/></svg>';
+  }
+  var box = $("#mpMarks"), html = "";
+  MP.marks = {}; MP.home = S.city && isFinite(S.city.lat) ? mpProj(S.city.lat, S.city.lon) : null;
+  if (MP.home) html += '<div class="mk home" data-mk="home"><div class="dot"></div><div class="lb">' + esc(S.igreja || "Nossa igreja") + '</div></div>';
+  S.missionarios.forEach(function(m){
+    if (!hasGeo(m)) return;
+    var src = mediaUrl(m.foto);
+    html += '<div class="mk" data-mk="' + esc(m.id) + '"><div class="dot"></div><div class="lb">' + esc(m.nome) + '</div>' +
+      '<div class="pin"' + (src ? ' style="background-image:url(&quot;' + esc(src) + '&quot;)"' : "") + '>' + (src ? "" : initials(m.nome)) + '</div></div>';
+  });
+  box.innerHTML = html;
+  [].forEach.call(box.querySelectorAll("[data-mk]"), function(el){
+    var id = el.getAttribute("data-mk"), m = id === "home" ? null : S.missionarios.filter(function(x){ return x.id === id; })[0];
+    MP.marks[id] = { el: el, p: id === "home" ? MP.home : mpProj(m.lat, m.lon) };
+  });
+}
+function mpSteps(){
+  var st = [];
+  if (S.show.miss && S.missionarios.length){ st.push({ t: "ov" }); S.missionarios.forEach(function(m){ st.push({ t: "ms", m: m }); }); }
+  if (S.show.avisos) activeAvisos().forEach(function(a){ st.push({ t: "av", a: a }); });
+  if (S.show.aniv) anivPages().forEach(function(pg){ st.push({ t: "bd", pg: pg }); });
+  if (!st.length) st.push({ t: "vazio" });
+  return st;
+}
+function mpMarkOn(id){ Object.keys(MP.marks).forEach(function(k){ var el = MP.marks[k].el; el.classList.toggle("on", k === id); el.classList.toggle("dim", !!id && k !== id && k !== "home"); }); }
+function mpShow(step){
+  var v = $("#vMapa"), card = $("#mpCard"), av = $("#mpAviso"), hold = Math.max(6, +S.tempo || 12) * 1000;
+  clearTimeout(MP.timer);
+  card.classList.remove("show"); av.classList.remove("show"); v.classList.remove("ov");
+  $("#mpEmpty").classList.add("hidden");
+  $("#mpMarks").classList.toggle("hidden", !S.show.miss);
+  if (step.t === "av" || step.t === "bd"){
+    av.innerHTML = step.t === "av" ? avisoSlideHtml(step.a, true) : anivSlideHtml(step.pg);
+    void av.offsetWidth; av.classList.add("show");
+    if (step.t === "av") fit(av.querySelector(".av-text"), 1.4);
+    MP.timer = setTimeout(function(){ mpNext(1); }, hold);
+    return;
+  }
+  if (step.t === "vazio"){
+    v.classList.remove("focus"); mpMarkOn(null); $("#mpTitle").innerHTML = "";
+    var what = [S.show.miss ? "missionários" : "", S.show.avisos ? "avisos" : "", S.show.aniv ? "aniversariantes do período" : ""].filter(Boolean);
+    $("#mpEmpty").innerHTML = (what.length ? "Ainda não há " + what.join(", ").replace(/, ([^,]*)$/, " nem $1") + " para mostrar." : "Nada escolhido para aparecer na tela.<br>Aperte <b>OK</b> e veja “O que mostrar”.") +
+      (what.length ? "<br>" + emptyHow("Missionários, Avisos ou Aniversários") : "");
+    $("#mpEmpty").classList.remove("hidden");
+    mpFly(worldCam(), null, function(){ MP.timer = setTimeout(function(){ mpNext(1); }, 20000); });
+    return;
+  }
+  if (step.t === "ov"){
+    v.classList.remove("focus"); mpMarkOn(null);
+    var n = S.missionarios.length;
+    $("#mpTitle").innerHTML = "<b>Nossos missionários</b><span>" + (n ? (n === 1 ? "1 missionário" : n + " missionários") + " levando o evangelho pelo mundo" : "") + "</span>";
+    mpFly(worldCam(), null, function(){ v.classList.add("ov"); MP.timer = setTimeout(function(){ mpNext(1); }, 6000); });
+    return;
+  }
+  var m = step.m, geo = hasGeo(m), p = geo ? mpProj(m.lat, m.lon) : null, i = S.missionarios.indexOf(m) + 1;
+  mpMarkOn(null);
+  v.classList.add("focus");
+  card.innerHTML = '<div class="mc-k">Nossos missionários · ' + i + " de " + S.missionarios.length + '</div>' +
+    (mediaUrl(m.foto) ? '<img class="mc-photo" src="' + esc(mediaUrl(m.foto)) + '" alt="">' : '<div class="mc-photo">' + initials(m.nome) + '</div>') +
+    '<div class="mc-name">' + esc(m.nome) + '</div>' +
+    (m.campo ? '<div class="mc-place">' + ICO.pin + esc(m.campo) + '</div>' : "") +
+    (m.org ? '<div class="mc-org">' + esc(m.org) + '</div>' : "");
+  mpFly(geo ? targetCam(p) : worldCam(), p, function(){
+    mpMarkOn(geo ? m.id : null); card.classList.add("show"); MP.arcP = 1; mpArc();
+    MP.timer = setTimeout(function(){ mpNext(1); }, hold);
+  });
+}
+function mpNext(dir){
+  if (!MP.on) return;
+  MP.si += dir || 1;
+  if (MP.si >= MP.steps.length || MP.si < 0){ MP.steps = mpSteps(); MP.si = MP.si < 0 ? MP.steps.length - 1 : 0; }
+  mpShow(MP.steps[MP.si]);
+}
+function mpStart(){
+  if (MP.on || !M) return;
+  MP.on = true; mpBuild();
+  MP.cam = worldCam(); mpApply(MP.cam);
+  MP.steps = mpSteps(); MP.si = -1; mpNext(1);
+}
+function mpStop(){ MP.on = false; clearTimeout(MP.timer); cancelAnimationFrame(MP.raf); $("#mpStage").classList.remove("moving"); }
+function mpRestart(){ mpStop(); if (S.layout === "mapa") mpStart(); }
+
+/* ---------- Fotos (Google Drive, enviadas pelo celular ou lista local) ---------- */
+var PHOTOS = [], PHOTO_SIG = "", photoIdx = -1, photoLayer = 0, DRIVE_STATUS = "";
+function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function driveFolderId(v){
+  v = String(v || "").trim();
+  var m = v.match(/folders\/([\w-]{10,})/) || v.match(/[?&]id=([\w-]{10,})/);
+  if (m) return m[1];
+  return /^[\w-]{10,}$/.test(v) ? v : "";
+}
+function driveViaApi(id, key){
+  var all = [], page = "";
+  function next(){
+    var q = "'" + id + "' in parents and mimeType contains 'image/' and trashed = false";
+    var url = "https://www.googleapis.com/drive/v3/files?pageSize=1000&fields=nextPageToken,files(id,name)&key=" + encodeURIComponent(key) +
+      "&q=" + encodeURIComponent(q) + (page ? "&pageToken=" + encodeURIComponent(page) : "");
+    return fetchJSON(url).then(function(d){
+      all = all.concat((d.files || []).map(function(f){ return f.id; }));
+      page = d.nextPageToken;
+      return page && all.length < 3000 ? next() : all;
+    });
+  }
+  return next();
+}
+function driveViaEmbed(id){
+  var u = "https://drive.google.com/embeddedfolderview?id=" + id;
+  function parse(html){
+    var re = /id="entry-([\w-]{10,})"[\s\S]*?class="flip-entry-title">([^<]*)</g, m, out = [];
+    while ((m = re.exec(html))) if (/\.(jpe?g|png|gif|webp|heic|heif|bmp)$/i.test(m[2].trim())) out.push(m[1]);
+    return out;
+  }
+  return fetchText(u).then(parse).catch(function(){
+    return fetchText("https://api.allorigins.win/raw?url=" + encodeURIComponent(u)).then(parse);
+  });
+}
+function loadDrive(){
+  var id = driveFolderId(S.driveFolder);
+  if (!id){ DRIVE_STATUS = ""; return Promise.resolve([]); }
+  var key = String(S.driveKey || "").trim();
+  return (key ? driveViaApi(id, key) : driveViaEmbed(id)).then(function(ids){
+    cacheSet("drive:" + id, ids);
+    DRIVE_STATUS = ids.length ? ids.length + " foto(s) na pasta do Google Drive."
+      : "A pasta do Drive está vazia ou não está compartilhada como “Qualquer pessoa com o link”.";
+    return ids;
+  }).catch(function(){
+    var c = cacheGet("drive:" + id) || [];
+    DRIVE_STATUS = "Não consegui ler a pasta do Drive agora" + (c.length ? " (mostrando as últimas " + c.length + " fotos)." : ".") +
+      (key ? " Confira a chave da API." : " Se continuar, use uma chave da API do Google.");
+    return c;
+  }).then(function(ids){ return ids.map(function(f){ return "drive:" + f; }); });
+}
+function photoUrls(p){
+  if (p.indexOf("drive:") === 0){
+    var f = p.slice(6);
+    return ["https://drive.google.com/thumbnail?id=" + f + "&sz=w1920", "https://lh3.googleusercontent.com/d/" + f + "=w1920"];
+  }
+  return [p];
+}
+function photoHelp(){
+  if (IS_APP) return "Envie fotos pelo celular (aperte <b>OK</b> e leia o QR code) ou use uma pasta do Google Drive compartilhada como <b>“Qualquer pessoa com o link”</b>.";
+  return "Crie uma pasta no Google Drive, coloque as fotos nela, compartilhe como <b>“Qualquer pessoa com o link”</b> e cole o link abaixo. Fotos novas aparecem sozinhas em até 10 minutos.";
+}
+function loadPhotos(){
+  var local = [];
+  try { if (IS_APP && window.PainelAndroid.listPhotos) local = JSON.parse(window.PainelAndroid.listPhotos()) || []; } catch(e){}
+  if (window.PAINEL_FOTOS && window.PAINEL_FOTOS.length){
+    local = local.concat(window.PAINEL_FOTOS.map(function(n){ return /^(https?:|file:|content:|data:)/.test(n) ? n : "fotos/" + n; }));
+  }
+  return loadDrive().then(function(drive){
+    var list = local.concat(drive), sig = list.slice().sort().join("|");
+    var changed = sig !== PHOTO_SIG;
+    if (changed){
+      var cur = PHOTOS[photoIdx];
+      PHOTO_SIG = sig; PHOTOS = shuffle(list.slice()); photoIdx = -1;
+      if (cur){ var i = PHOTOS.indexOf(cur); if (i >= 0){ PHOTOS.splice(i, 1); PHOTOS.unshift(cur); photoIdx = 0; } }
+    }
+    bindAll(".js-phempty", function(el){ el.classList.toggle("hidden", PHOTOS.length > 0); });
+    var pi = phoneInfo();
+    setAll(".js-phhow", pi ? '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>Fotos</b>.<br>Ou use uma pasta do Google Drive.</div></div>' : photoHelp());
+    renderPhotoInfo();
+    if (changed && PHOTOS.length && photoIdx < 0) nextPhoto();
+  });
+}
+function renderPhotoInfo(){
+  var el = $("#phInfo"); if (!el) return;
+  el.innerHTML = (DRIVE_STATUS ? "<b>" + esc(DRIVE_STATUS) + "</b><br>" : (PHOTOS.length ? "<b>" + PHOTOS.length + " foto(s).</b><br>" : "")) + photoHelp();
+}
+function nextPhoto(){
+  if (!PHOTOS.length) return;
+  photoIdx = (photoIdx + 1) % PHOTOS.length;
+  var p = PHOTOS[photoIdx], urls = photoUrls(p), k = 0;
+  function attempt(){
+    var src = urls[k], img = new Image();
+    img.onload = function(){
+      photoLayer = 1 - photoLayer;
+      var url = 'url("' + src.replace(/"/g, '%22') + '")';
+      bindAll('[data-ph="' + photoLayer + '"]', function(el){ el.style.backgroundImage = url; el.classList.add("show"); });
+      bindAll('[data-ph="' + (1 - photoLayer) + '"]', function(el){ el.classList.remove("show"); });
+    };
+    img.onerror = function(){
+      k++; if (k < urls.length) return attempt();
+      var i = PHOTOS.indexOf(p); if (i >= 0){ PHOTOS.splice(i, 1); if (i <= photoIdx) photoIdx--; }
+      if (!PHOTOS.length){ bindAll(".js-phempty", function(el){ el.classList.remove("hidden"); }); return; }
+      setTimeout(nextPhoto, 300);
+    };
+    img.src = src;
+  }
+  attempt();
+}
+
+/* ---------- Noite e proteção de tela ---------- */
+function applyNight(){ var h = new Date().getHours(); document.body.classList.toggle("night", !!S.night && (h >= 23 || h < 6)); }
+function shiftGrid(){
+  var x = Math.round(Math.random() * 8 - 4), y = Math.round(Math.random() * 8 - 4);
+  bindAll(".view", function(v){ v.style.transform = "translate(" + x + "px," + y + "px)"; });
+}
+
+/* ---------- Aparência: temas, cores, fundo e layouts ---------- */
+var THEMES = {
+  grafite:  { name: "Grafite",    v: { bg: "#0a0e13", card: "#131a22", line: "#212b37", deep: "#0f151c", text: "#eef2f6", muted: "#8996a7", soft: "#b8c3d1", glass: "rgba(14,19,26,.72)" } },
+  preto:    { name: "Preto",      v: { bg: "#000000", card: "#0d0e10", line: "#1e2024", deep: "#08090a", text: "#f3f3f3", muted: "#8b8d93", soft: "#c3c5ca", glass: "rgba(8,8,10,.72)" } },
+  noite:    { name: "Azul-noite", v: { bg: "#0a1222", card: "#111c31", line: "#1e2b45", deep: "#0d1628", text: "#eef3ff", muted: "#8797b6", soft: "#b9c6df", glass: "rgba(12,20,36,.72)" } },
+  floresta: { name: "Floresta",   v: { bg: "#09130f", card: "#111f1a", line: "#1d3028", deep: "#0c1814", text: "#edf6f1", muted: "#84a094", soft: "#b6cec3", glass: "rgba(10,22,17,.72)" } },
+  vinho:    { name: "Vinho",      v: { bg: "#14090d", card: "#211219", line: "#351f29", deep: "#190d12", text: "#f8eef2", muted: "#a88c97", soft: "#d6bdc7", glass: "rgba(26,12,18,.72)" } },
+  claro:    { name: "Claro",      light: true, v: { bg: "#eceff3", card: "#ffffff", line: "#dbe0e7", deep: "#f4f6f9", text: "#121821", muted: "#647184", soft: "#364254", glass: "rgba(255,255,255,.84)" } }
+};
+var ACCENTS = {
+  ambar: { name: "Âmbar", c: "#f5b544", dark: "#a86f00" },
+  azul:  { name: "Azul",  c: "#5aa9ff", dark: "#1c64c4" },
+  verde: { name: "Verde", c: "#43c98a", dark: "#12804d" },
+  rosa:  { name: "Rosa",  c: "#ff7aa8", dark: "#c42c62" },
+  roxo:  { name: "Roxo",  c: "#a98bff", dark: "#6440d0" },
+  coral: { name: "Coral", c: "#ff8a5c", dark: "#c4501f" }
+};
+var LAYOUTS = {
+  mapa:    { name: "Mapa",           desc: "Mapa-múndi com zoom em cada missionário. Os avisos aparecem entre eles." },
+  blocos:  { name: "Blocos",         desc: "Tudo em quadros: avisos, missionários, agenda, fotos, hora e tempo." },
+  retrato: { name: "Porta-retratos", desc: "Fotos da igreja em tela cheia, com avisos, missionários e agenda por cima." },
+  minimal: { name: "Minimalista",    desc: "Relógio grande no centro e as informações numa linha." }
+};
+var BGS = { solido: "Cor sólida", gradiente: "Gradiente", fotos: "Fotos" };
+var WIDGETS = [
+  ["miss", "Missionários"], ["avisos", "Avisos"], ["aniv", "Aniversariantes"], ["agenda", "Próximos eventos"],
+  ["clock", "Relógio e data"], ["weather", "Previsão do tempo"], ["photos", "Fotos"]
+];
+var TEMPOS = [8, 12, 20, 30];
+
+function hexMix(a, b, t){
+  function p(h){ h = h.replace("#", ""); return [0, 2, 4].map(function(i){ return parseInt(h.substr(i, 2), 16); }); }
+  var x = p(a), y = p(b);
+  return "#" + x.map(function(v, i){ var c = Math.round(v * t + y[i] * (1 - t)); return (c < 16 ? "0" : "") + c.toString(16); }).join("");
+}
+function cleanLook(){
+  if (!LAYOUTS[S.layout]) S.layout = "mapa";
+  if (!THEMES[S.theme]) S.theme = "grafite";
+  if (!ACCENTS[S.accent]) S.accent = "ambar";
+  if (!BGS[S.bg]) S.bg = "solido";
+  S.show = Object.assign({}, DEFAULTS.show, S.show || {});
+}
+function shown(w){
+  if (w === "photos"){
+    if (S.layout === "retrato") return true;
+    if (S.layout === "minimal") return false;
+    return !!S.show.photos && S.bg !== "fotos";
+  }
+  return !!S.show[w];
+}
+function applyLook(){
+  cleanLook();
+  var th = THEMES[S.theme], ac = ACCENTS[S.accent], st = document.documentElement.style, b = document.body;
+  Object.keys(th.v).forEach(function(k){ st.setProperty("--" + k, th.v[k]); });
+  st.setProperty("--accent", th.light ? ac.dark : ac.c);
+  st.setProperty("--on-accent", th.light ? "#ffffff" : "#14110a");
+  ["mapa", "blocos", "retrato", "minimal"].forEach(function(l){ b.classList.toggle("lay-" + l, S.layout === l); });
+  ["solido", "gradiente", "fotos"].forEach(function(g){ b.classList.toggle("bg-" + g, S.layout !== "retrato" && S.bg === g); });
+  b.classList.toggle("light", !!th.light);
+  st.setProperty("--mland", th.light ? "#cfd6df" : hexMix(th.v.soft, th.v.line, .1));
+  st.setProperty("--mborder", th.v.bg);
+  var bg = $("#bg");
+  if (S.layout !== "retrato" && S.bg === "gradiente"){
+    bg.style.background = "radial-gradient(120% 90% at 12% 8%, " + hexMix(ac.c, th.v.bg, th.light ? .16 : .2) + " 0%, " + th.v.bg + " 55%), " +
+      "radial-gradient(90% 80% at 95% 100%, " + hexMix(ac.c, th.v.bg, th.light ? .08 : .1) + " 0%, " + th.v.bg + " 60%)";
+  } else bg.style.background = S.layout === "retrato" ? "radial-gradient(120% 100% at 30% 20%, " + hexMix(ac.c, "#10151c", .25) + ", #0a0d12 70%)" : "";
+
+  [].forEach.call(document.querySelectorAll("[data-w]"), function(el){ el.classList.toggle("hidden", !shown(el.getAttribute("data-w"))); });
+  ["rowTop", "rowBot"].forEach(function(id){
+    var row = $("#" + id), any = [].some.call(row.children, function(c){ return !c.classList.contains("hidden"); });
+    row.classList.toggle("hidden", !any);
+  });
+  var top = !$("#rowTop").classList.contains("hidden"), bot = !$("#rowBot").classList.contains("hidden");
+  $("#rowTop").classList.toggle("solo", top && !bot); $("#rowBot").classList.toggle("solo", bot && !top);
+  $("#allHidden").classList.toggle("hidden", top || bot);
+  renderChurch();
+  renderContent();
+  renderWeatherMini();
+  if (S.layout === "mapa"){ if (!MP.on) mpStart(); } else mpStop();
+}
+
+/* Versões compactas usadas no porta-retratos e no minimalista */
+function setAll(sel, html){ [].forEach.call(document.querySelectorAll(sel), function(el){ el.innerHTML = html; }); }
+function bindAll(sel, fn){ [].forEach.call(document.querySelectorAll(sel), fn); }
+function renderWeatherMini(){
+  if (!WX){ setAll(".js-wmini", ""); return; }
+  var c = WX.current, dl = WX.daily;
+  setAll(".js-wmini", '<div class="wm">' + icon(c.weather_code, c.is_day) + '<div class="wt num">' + Math.round(c.temperature_2m) + '°</div>' +
+    '<div class="wx"><b>' + (DESC[c.weather_code] || "") + '</b><small class="num">' + esc(S.city.name) + " · " + Math.round(dl.temperature_2m_max[0]) + "° / " + Math.round(dl.temperature_2m_min[0]) + "°" +
+    (dl.precipitation_probability_max[0] ? " · ☂ " + dl.precipitation_probability_max[0] + "%" : "") + '</small></div></div>');
+}
+function renderAvisosMini(){
+  var list = activeAvisos();
+  if (!list.length){ setAll(".js-avmini-big", ""); setAll(".js-avmini", ""); return; }
+  var a = list[Math.min(avIdx, list.length - 1)], when = avisoWhen(a);
+  var label = (a.destaque ? "Destaque" : "Aviso") + (when ? " · " + when : "") + (a.local ? " · " + a.local : "");
+  setAll(".js-avmini-big", '<div class="nhead"><div class="nlabel">' + esc(label) + '</div><div class="r-title">' + esc(a.titulo || "") + '</div>' +
+    (a.texto ? '<div class="r-text">' + esc(a.texto) + '</div>' : "") + '</div>');
+  setAll(".js-avmini", '<div class="nlabel">' + esc(label) + '</div><div class="nhead">' + esc(a.titulo || "") + '</div>');
+}
+function renderMissMini(){
+  var list = S.missionarios;
+  if (!list.length){ setAll(".js-msmini", ""); return; }
+  var m = list[Math.min(msIdx, list.length - 1)], src = mediaUrl(m.foto), bd = bdayLabel(m);
+  var pic = src ? '<img src="' + esc(src) + '" alt="" onerror="this.outerHTML=\'<div class=&quot;mph&quot;>' + initials(m.nome) + '</div>\'">' : '<div class="mph">' + initials(m.nome) + '</div>';
+  setAll(".js-msmini", '<div class="mini">' + pic + '<div class="mx"><small>Ore pelos nossos missionários</small><b>' + esc(m.nome) + '</b><small>' +
+    (bd ? "<em>" + esc(bd) + "</em>" + (m.campo ? " · " : "") : "") + esc(m.campo || "") + '</small></div></div>');
+}
+function renderAgendaMini(){
+  var all = agendaItems(), e = all.filter(function(x){ return !x.bday; })[0] || all[0];
+  if (!e){ setAll(".js-agmini", ""); return; }
+  setAll(".js-agmini", '<div class="mini">' + dbox(e.d) + '<div class="mx"><small>Próximo evento</small><b>' + esc(e.title) + '</b><small><em>' + esc(dayLabel(e.d) + (e.h ? " · " + hora(e.h) : "")) + '</em>' + (e.sub ? " · " + esc(e.sub) : "") + '</small></div></div>');
+}
+var hintTimer = null;
+function flashHint(){ var h = $("#kHint"); h.innerHTML = S.layout === "mapa" ? "<kbd>OK</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>OK</kbd> configurações"; if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
+
+/* ---------- Configurações (menu lateral) e primeira abertura (assistente) ---------- */
+var settingsEl = $("#settings");
+var TABS = [
+  ["celular", "Celular"], ["igreja", "Igreja e cidade"], ["avisos", "Avisos"], ["missionarios", "Missionários"], ["aniv", "Aniversariantes"],
+  ["layout", "Layout"], ["mostrar", "O que mostrar"], ["cores", "Cores e fundo"], ["fotos", "Fotos"], ["tela", "Tela"], ["sobre", "Atualizações"]
+];
+var WIZ = [], wizStep = 0, curTab = "layout", wizard = false;
+function isOpen(){ return !settingsEl.classList.contains("hidden"); }
+var PHONE = null;
+function phoneInfo(){
+  if (!IS_APP || !window.PainelAndroid.serverInfo) return null;
+  try { var i = JSON.parse(window.PainelAndroid.serverInfo()); return i && i.url ? i : null; } catch(e){ return null; }
+}
+function qrSvg(text){
+  try { var q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){ return ""; }
+}
+function tabsAvailable(){ return TABS.filter(function(t){ return t[0] !== "celular" || PHONE; }); }
+
+function showPane(id){
+  curTab = id;
+  bindAll("#panes .pane", function(p){ p.classList.toggle("active", p.getAttribute("data-pane") === id); });
+  bindAll("#side button", function(b){ b.classList.toggle("active", b.getAttribute("data-tab") === id); });
+  $("#panes").scrollTop = 0;
+}
+function renderChrome(){
+  $("#side").innerHTML = tabsAvailable().map(function(t){
+    return '<button data-f data-tab="' + t[0] + '"><i></i>' + t[1] + '</button>';
+  }).join("");
+  bindAll("#side button", function(b){
+    b.onfocus = function(){ showPane(b.getAttribute("data-tab")); };
+    b.onclick = function(){ showPane(b.getAttribute("data-tab")); focusFirstInPane(); };
+  });
+  document.body.classList.toggle("wizard", wizard);
+  if (wizard){
+    var id = WIZ[wizStep];
+    $("#setTitle").textContent = wizStep === 0 ? "Bem-vindo ao MyChurch" : ({ igreja: "Igreja e cidade", layout: "Escolha o layout", mostrar: "O que aparece na tela", cores: "Cores e fundo" }[id] || "Configurar");
+    $("#setLead").textContent = id === "celular" ? "Configure pelo celular ou siga os passos aqui com o controle." : "Passo " + (wizStep + 1) + " de " + WIZ.length + ". Dá para mudar tudo depois apertando OK.";
+    var names = { celular: "Celular", igreja: "Igreja", layout: "Layout", mostrar: "Conteúdo", cores: "Cores" };
+    $("#steps").innerHTML = WIZ.map(function(s, i){
+      return (i ? "<b></b>" : "") + '<span class="' + (i === wizStep ? "on" : i < wizStep ? "done" : "") + '"><i>' + (i < wizStep ? "✓" : i + 1) + "</i>" + names[s] + "</span>";
+    }).join("");
+    $("#prevBtn").classList.toggle("hidden", wizStep === 0);
+    $("#prevBtn").textContent = "Voltar";
+    $("#nextBtn").textContent = wizStep === WIZ.length - 1 ? "Começar" : (id === "celular" ? "Configurar pela TV" : "Próximo");
+    $("#footHint").innerHTML = id === "celular" ? "Ou leia o código com o celular: a TV atualiza sozinha." : "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>OK</kbd> escolher · <kbd>Voltar</kbd> passo anterior";
+    showPane(id);
+  } else {
+    $("#setTitle").textContent = "Configurações";
+    $("#setLead").textContent = "Escolha um assunto no menu ao lado.";
+    $("#steps").innerHTML = "";
+    $("#prevBtn").classList.add("hidden");
+    $("#nextBtn").textContent = "Concluir";
+    $("#footHint").innerHTML = "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>OK</kbd> escolher · <kbd>Voltar</kbd> menu / fechar";
+    showPane(curTab);
+  }
+}
+
+function avisoStatus(a){
+  var t = todayStr();
+  if (a.de && a.de > t) return "agendado";
+  return avisoAtivo(a, t) ? (avisoWhen(a) || "sem data") : "expirado";
+}
+function renderPanes(){
+  /* Celular */
+  if (PHONE){ $("#qrBox").innerHTML = qrSvg(PHONE.url); $("#phoneUrl").textContent = PHONE.url; }
+
+  /* Igreja e cidade */
+  $("#churchCur").textContent = S.igreja || "Sem nome definido";
+  $("#cityCur").textContent = S.city.name + (S.city.region && S.city.region !== S.city.name ? ", " + S.city.region : "");
+
+  /* Avisos */
+  $("#tvAvisos").innerHTML = S.avisos.length ? S.avisos.map(function(a, i){
+    return '<button data-f data-rmav="' + i + '"><span class="tt">' + (a.destaque ? "★ " : "") + esc(a.titulo || "(só imagem)") + ' <span class="muted">· ' + esc(avisoStatus(a)) + '</span></span><span class="x">✕ remover</span></button>';
+  }).join("") : '<div class="note">Nenhum aviso ainda.</div>';
+  bindAll("#tvAvisos [data-rmav]", function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-rmav"); S.avisos.splice(i, 1);
+      saveSettings(); renderPanes(); renderContent();
+      var n = settingsEl.querySelector('[data-rmav="' + Math.min(i, S.avisos.length - 1) + '"]'); (n || $("#avTitle")).focus();
+    };
+  });
+  $("#tempoChips").innerHTML = TEMPOS.map(function(t){ return '<button data-f data-tempo="' + t + '" class="' + (+S.tempo === t ? "on" : "") + '">' + t + " segundos</button>"; }).join("");
+  bindAll("#tempoChips [data-tempo]", function(b){
+    b.onclick = function(){ S.tempo = +b.getAttribute("data-tempo"); saveSettings(); restartAvTimer(); renderPanes(); focusSel('[data-tempo="' + S.tempo + '"]'); };
+  });
+
+  /* Missionários */
+  $("#tvMiss").innerHTML = S.missionarios.length ? S.missionarios.map(function(m, i){
+    return '<button data-f data-rmms="' + i + '"><span class="tt">' + esc(m.nome) + ' <span class="muted">· ' + (m.campo ? esc(m.campo) : "sem local") + (hasGeo(m) ? "" : " (fora do mapa)") + '</span></span><span class="x">✕ remover</span></button>';
+  }).join("") : '<div class="note">Nenhum missionário ainda. ' + (PHONE ? "Leia o QR code (menu Celular) e toque em <b>Missionários</b>." : "") + '</div>';
+  bindAll("#tvMiss [data-rmms]", function(b){
+    b.onclick = function(){
+      var i = +b.getAttribute("data-rmms"); S.missionarios.splice(i, 1);
+      saveSettings(); renderPanes(); renderContent();
+      var n = settingsEl.querySelector('[data-rmms="' + Math.min(i, S.missionarios.length - 1) + '"]'); (n || $('#side [data-tab="missionarios"]')).focus();
+    };
+  });
+
+  /* Aniversariantes */
+  $("#anMes").className = S.anivPeriodo === "semana" ? "" : "on"; $("#anSem").className = S.anivPeriodo === "semana" ? "on" : "";
+  var anl = S.aniversariantes.slice().sort(function(a, b){ var x = a.dia.split("/"), y = b.dia.split("/"); return (+x[1] - +y[1]) || (+x[0] - +y[0]); });
+  $("#tvAniv").innerHTML = anl.length ? anl.map(function(p){
+    return '<button data-f data-rman="' + esc(p.id || p.nome) + '"><span class="tt">' + esc(p.nome) + ' <span class="muted">· ' + esc(p.dia) + '</span></span><span class="x">✕ remover</span></button>';
+  }).join("") : '<div class="note">Nenhum aniversariante ainda.</div>';
+  bindAll("#tvAniv [data-rman]", function(b){
+    b.onclick = function(){
+      var k = b.getAttribute("data-rman"), all = [].slice.call(settingsEl.querySelectorAll("#tvAniv [data-rman]")), pos = all.indexOf(b);
+      S.aniversariantes = S.aniversariantes.filter(function(p){ return (p.id || p.nome) !== k; });
+      saveSettings(); renderPanes(); renderContent();
+      var nx = settingsEl.querySelectorAll("#tvAniv [data-rman]"); (nx[Math.min(pos, nx.length - 1)] || $("#anMes")).focus();
+    };
+  });
+
+  /* Layout */
+  var pv = {
+    mapa: '<div class="pv pv-map"><svg viewBox="0 0 160 90"><path d="M20 30q15-12 35-6t25 12-5 18-20 8-25-10-10-22zM95 22q20-8 40 0t10 20-25 10-25-8 0-22zM110 60q12-2 18 6t-6 12-14-6 2-12z" fill="#2a3442"/></svg><b></b><i style="left:62%;top:40%"></i><i style="left:80%;top:30%"></i></div>',
+    blocos: '<div class="pv pv-b"><i></i><i></i><i></i><i></i><i></i><i></i></div>',
+    retrato: '<div class="pv pv-r"><i style="left:6%;top:9%;width:26%;height:13%"></i><i style="right:6%;top:9%;width:16%"></i><i style="left:6%;bottom:16%;width:46%;height:9%"></i><i style="left:6%;bottom:9%;width:36%;height:4%"></i><i style="right:6%;bottom:18%;width:22%"></i><i style="right:6%;bottom:9%;width:22%"></i></div>',
+    minimal: '<div class="pv pv-m">19:30<small>domingo, 7 de dezembro</small><i></i></div>'
+  };
+  $("#layoutCards").innerHTML = Object.keys(LAYOUTS).map(function(k){
+    return '<button data-f class="lay' + (S.layout === k ? " on" : "") + '" data-lay="' + k + '"><span class="ck">✓</span>' + pv[k] +
+      '<span class="lt">' + LAYOUTS[k].name + '</span><span class="ld">' + LAYOUTS[k].desc + "</span></button>";
+  }).join("");
+  bindAll("#layoutCards [data-lay]", function(b){
+    b.onclick = function(){ S.layout = b.getAttribute("data-lay"); commit(); focusSel('[data-lay="' + S.layout + '"]'); };
+  });
+
+  /* O que mostrar */
+  $("#showToggles").innerHTML = WIDGETS.map(function(w){
+    var on = !!S.show[w[0]];
+    return '<button data-f class="tg' + (on ? " on" : "") + '" data-show="' + w[0] + '"><span class="box">' + (on ? "✓" : "") + "</span>" + w[1] + "</button>";
+  }).join("");
+  bindAll("#showToggles [data-show]", function(b){
+    b.onclick = function(){ var k = b.getAttribute("data-show"); S.show[k] = !S.show[k]; commit(); focusSel('[data-show="' + k + '"]'); };
+  });
+  $("#showNote").textContent = S.layout === "mapa" ? "No layout Mapa valem Missionários, Avisos, Aniversariantes e Relógio. Ligue só o que quiser: por exemplo, só os avisos."
+    : S.layout === "retrato" ? "No porta-retratos as fotos sempre ficam no fundo da tela."
+    : S.layout === "minimal" ? "No minimalista as fotos aparecem só se o fundo for “Fotos” (em Cores e fundo)."
+    : S.bg === "fotos" ? "Com o fundo “Fotos”, elas ficam atrás dos blocos em vez de num quadro próprio." : "";
+
+  /* Cores e fundo */
+  $("#themeChips").innerHTML = Object.keys(THEMES).map(function(k){
+    var v = THEMES[k].v;
+    return '<button data-f class="sw' + (S.theme === k ? " on" : "") + '" data-theme="' + k + '"><span class="dot duo" style="--a:' + v.bg + ";--b:" + v.card + '"></span>' + THEMES[k].name + "</button>";
+  }).join("");
+  bindAll("#themeChips [data-theme]", function(b){ b.onclick = function(){ S.theme = b.getAttribute("data-theme"); commit(); focusSel('[data-theme="' + S.theme + '"]'); }; });
+  $("#accentChips").innerHTML = Object.keys(ACCENTS).map(function(k){
+    return '<button data-f class="sw' + (S.accent === k ? " on" : "") + '" data-accent="' + k + '"><span class="dot" style="background:' + ACCENTS[k].c + '"></span>' + ACCENTS[k].name + "</button>";
+  }).join("");
+  bindAll("#accentChips [data-accent]", function(b){ b.onclick = function(){ S.accent = b.getAttribute("data-accent"); commit(); focusSel('[data-accent="' + S.accent + '"]'); }; });
+  $("#bgChips").innerHTML = Object.keys(BGS).map(function(k){
+    return '<button data-f class="' + (S.bg === k ? "on" : "") + '" data-bgk="' + k + '">' + BGS[k] + "</button>";
+  }).join("");
+  bindAll("#bgChips [data-bgk]", function(b){ b.onclick = function(){ S.bg = b.getAttribute("data-bgk"); commit(); focusSel('[data-bgk="' + S.bg + '"]'); }; });
+  $("#bgNote").textContent = S.layout === "retrato" ? "No porta-retratos o fundo é sempre a foto." : S.bg === "fotos" ? "As fotos ficam escurecidas atrás das informações." : "";
+
+  /* Fotos */
+  var did = driveFolderId(S.driveFolder);
+  $("#driveCur").innerHTML = did ? "Pasta: <span class=\"muted\">" + esc(did.slice(0, 8)) + "…" + esc(did.slice(-4)) + "</span>" + (S.driveKey ? ' · <span class="muted">com chave</span>' : "") : "Nenhuma pasta configurada";
+  renderPhotoInfo();
+
+  /* Atualizações */
+  renderUpdPane();
+
+  /* Tela */
+  $("#nightOn").className = S.night ? "on" : ""; $("#nightOff").className = S.night ? "" : "on";
+}
+function renderSettings(){ PHONE = phoneInfo(); renderPanes(); renderChrome(); }
+/* Aplica na hora o que mudou na aparência, salva e redesenha as opções */
+function commit(){ saveSettings(); applyLook(); renderPanes(); mpRestart(); }
+
+function focusSel(sel){ var el = settingsEl.querySelector(sel); if (el) el.focus(); }
+function paneEls(){ var p = $("#panes .pane.active"); return p ? [].filter.call(p.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null; }) : []; }
+function focusFirstInPane(){ var f = paneEls(); (f[0] || $("#nextBtn")).focus(); }
+
+function openSettings(tab){
+  PHONE = phoneInfo();
+  wizard = !S.onboarded;
+  if (wizard){ WIZ = (PHONE ? ["celular"] : []).concat(["igreja", "layout", "mostrar", "cores"]); wizStep = 0; }
+  else curTab = tab || (PHONE ? "celular" : "igreja");
+  renderSettings();
+  settingsEl.classList.remove("hidden");
+  if (wizard) focusFirstInPane();
+  else { var b = settingsEl.querySelector('#side [data-tab="' + curTab + '"]'); if (b) b.focus(); }
+}
+function closeSettings(){
+  if (!S.onboarded){ S.onboarded = true; saveSettings(); }
+  wizard = false; document.body.classList.remove("wizard");
+  settingsEl.classList.add("hidden"); $("#cityList").innerHTML = "";
+  if (document.activeElement) document.activeElement.blur();
+  renderContent();
+  flashHint();
+}
+function wizGo(d){
+  var n = wizStep + d;
+  if (n < 0) return;
+  if (n >= WIZ.length){ closeSettings(); toast("Pronto! Aperte OK quando quiser mudar algo."); return; }
+  wizStep = n; renderChrome(); focusFirstInPane();
+}
+$("#nextBtn").onclick = function(){ if (wizard) wizGo(1); else closeSettings(); };
+$("#prevBtn").onclick = function(){ wizGo(-1); };
+
+function toast(msg){
+  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 4000);
+}
+var REMOTE_KEYS = ["igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
+window.painelRemote = function(json){
+  var o; try { o = JSON.parse(json); } catch(e){ return; }
+  var before = { city: JSON.stringify(S.city), drive: S.driveFolder + "|" + S.driveKey, tempo: S.tempo, av: JSON.stringify(S.avisos), ms: JSON.stringify(S.missionarios), an: JSON.stringify(S.aniversariantes) + S.anivPeriodo };
+  REMOTE_KEYS.forEach(function(k){ if (o[k] !== undefined) S[k] = o[k]; });
+  cleanData();
+  S.onboarded = true; saveSettings();
+  if (JSON.stringify(S.city) !== before.city) loadWeather();
+  if (S.tempo !== before.tempo) restartAvTimer();
+  var msg = "Configurações atualizadas pelo celular";
+  if (JSON.stringify(S.avisos) !== before.av){ msg = "Avisos atualizados"; avIdx = 0; }
+  else if (JSON.stringify(S.missionarios) !== before.ms){ msg = "Missionários atualizados"; }
+  else if (JSON.stringify(S.aniversariantes) + S.anivPeriodo !== before.an){ msg = "Aniversariantes atualizados"; }
+  applyLook(); applyNight(); mpRestart();
+  if (S.driveFolder + "|" + S.driveKey !== before.drive) loadPhotos();
+  if (isOpen()) closeSettings();
+  toast(msg);
+};
+window.painelPhotosChanged = function(){ loadPhotos(); toast("Fotos atualizadas"); };
+window.painelMenu = function(){ if (isOpen()) closeSettings(); else openSettings(); };
+window.painelResume = function(){
+  loadWeather(); loadPhotos(); renderContent();
+  if (updPending && window.PainelAndroid && window.PainelAndroid.retryInstall){ updPending = false; window.PainelAndroid.retryInstall(); }
+};
+window.painelBack = function(){
+  if (updOpen()){ closeUpd(true); return true; }
+  if (!isOpen()) return false;
+  if (wizard){ if (wizStep > 0) wizGo(-1); else closeSettings(); return true; }
+  var a = document.activeElement;
+  if (a && $("#panes").contains(a) || a && $(".p-foot").contains(a)){ var b = settingsEl.querySelector('#side [data-tab="' + curTab + '"]'); if (b){ b.focus(); return true; } }
+  closeSettings(); return true;
+};
+
+function searchCity(){
+  var q = $("#cityInput").value.trim(), box = $("#cityList");
+  if (!q) return;
+  box.innerHTML = '<div class="note">Buscando…</div>';
+  fetchJSON("https://geocoding-api.open-meteo.com/v1/search?count=6&language=pt&format=json&name=" + encodeURIComponent(q)).then(function(d){
+    var list = d.results || [];
+    if (!list.length){ box.innerHTML = '<div class="note">Nenhuma cidade encontrada</div>'; return; }
+    box.innerHTML = list.map(function(r, i){
+      return '<button data-f data-i="' + i + '">' + esc(r.name) + (r.admin1 ? ", " + esc(r.admin1) : "") + ' <span class="muted">' + esc(r.country || "") + "</span></button>";
+    }).join("");
+    bindAll("#cityList button", function(b){
+      b.onclick = function(){
+        var r = list[+b.getAttribute("data-i")];
+        S.city = { name: r.name, region: r.admin1 || r.country || "", lat: r.latitude, lon: r.longitude };
+        saveSettings(); box.innerHTML = ""; $("#cityInput").value = ""; renderPanes(); $("#cityInput").focus(); loadWeather();
+      };
+    });
+    box.querySelector("button").focus();
+  }).catch(function(){ box.innerHTML = '<div class="note">Não foi possível buscar agora</div>'; });
+}
+function saveChurch(){
+  S.igreja = $("#churchInput").value.trim() || S.igreja; $("#churchInput").value = "";
+  saveSettings(); renderChurch(); renderPanes(); $("#churchInput").focus();
+}
+function addQuickAviso(){
+  var t = $("#avTitle").value.trim(); if (!t){ $("#avTitle").focus(); return; }
+  S.avisos.push({ id: newId(), titulo: t, texto: $("#avText").value.trim() });
+  $("#avTitle").value = ""; $("#avText").value = "";
+  saveSettings(); avIdx = activeAvisos().length - 1; renderPanes(); renderContent(); $("#avTitle").focus();
+  toast("Aviso adicionado");
+}
+$("#citySearch").onclick = searchCity;
+$("#churchSave").onclick = saveChurch;
+$("#avAdd").onclick = addQuickAviso;
+$("#anMes").onclick = function(){ S.anivPeriodo = "mes"; saveSettings(); renderPanes(); mpRestart(); $("#anMes").focus(); };
+$("#anSem").onclick = function(){ S.anivPeriodo = "semana"; saveSettings(); renderPanes(); mpRestart(); $("#anSem").focus(); };
+$("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderPanes(); applyNight(); $("#nightOn").focus(); };
+$("#nightOff").onclick = function(){ S.night = false; saveSettings(); renderPanes(); applyNight(); $("#nightOff").focus(); };
+function saveDrive(){
+  var v = $("#driveInput").value.trim();
+  if (v && !driveFolderId(v)){ $("#phInfo").innerHTML = "<b>Esse link não parece ser de uma pasta do Google Drive.</b><br>" + photoHelp(); return; }
+  S.driveFolder = v; saveSettings(); $("#driveInput").value = "";
+  DRIVE_STATUS = v ? "Lendo a pasta…" : ""; renderPanes(); $("#driveInput").focus();
+  loadPhotos().then(renderPanes);
+}
+function saveDriveKey(){
+  S.driveKey = $("#driveKeyInput").value.trim(); saveSettings(); $("#driveKeyInput").value = "";
+  DRIVE_STATUS = "Lendo a pasta…"; renderPanes(); $("#driveKeyInput").focus();
+  loadPhotos().then(renderPanes);
+}
+$("#driveSave").onclick = saveDrive;
+$("#driveKeySave").onclick = saveDriveKey;
+
+/* Navegação pelo controle: vai para o item mais próximo na direção da seta */
+function navigable(){
+  return [].filter.call(settingsEl.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null && !el.classList.contains("hidden"); });
+}
+function spatial(dir){
+  var els = navigable(), cur = document.activeElement;
+  if (!els.length) return;
+  if (els.indexOf(cur) < 0){ els[0].focus(); return; }
+  var r = cur.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, best = null, bestScore = Infinity;
+  var horiz = dir === "left" || dir === "right";
+  els.forEach(function(el){
+    if (el === cur) return;
+    var b = el.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
+    var ok = dir === "right" ? b.left >= r.right - 4 : dir === "left" ? b.right <= r.left + 4 : dir === "down" ? b.top >= r.bottom - 4 : b.bottom <= r.top + 4;
+    if (!ok) return;
+    var main = horiz ? Math.abs(x - cx) : Math.abs(y - cy);
+    var overlap = horiz ? (b.bottom > r.top && b.top < r.bottom) : (b.right > r.left && b.left < r.right);
+    var cross = overlap ? 0 : (horiz ? Math.abs(y - cy) : Math.abs(x - cx));
+    var score = main + cross * 3;
+    if (score < bestScore){ bestScore = score; best = el; }
+  });
+  if (best){ best.focus(); if (best.scrollIntoView) best.scrollIntoView({ block: "nearest" }); }
+}
+document.addEventListener("keydown", function(e){
+  var k = e.key, code = e.keyCode;
+  if (updOpen()){
+    if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || code === 4 || code === 27){ e.preventDefault(); closeUpd(true); }
+    else if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown"){
+      e.preventDefault(); (document.activeElement === $("#updNow") ? $("#updLater") : $("#updNow")).focus();
+    }
+    return;
+  }
+  if (!isOpen()){
+    if (k === "Enter" || k === " " || k === "ContextMenu" || k === "m" || code === 13 || code === 82 || code === 23){ e.preventDefault(); openSettings(); }
+    else if (S.layout === "mapa" && /^Arrow/.test(k)){ e.preventDefault(); mpNext(k === "ArrowLeft" || k === "ArrowUp" ? -1 : 1); flashHint(); }
+    else if (k === "ArrowRight"){ e.preventDefault(); stepAvisos(1, true); flashHint(); }
+    else if (k === "ArrowLeft"){ e.preventDefault(); stepAvisos(-1, true); flashHint(); }
+    else if (k === "ArrowDown"){ e.preventDefault(); stepMiss(1, true); flashHint(); }
+    else if (k === "ArrowUp"){ e.preventDefault(); stepMiss(-1, true); flashHint(); }
+    return;
+  }
+  if (k === "Escape" || k === "GoBack" || k === "BrowserBack" || code === 4 || code === 27){ e.preventDefault(); window.painelBack(); return; }
+  var a = document.activeElement, inInput = a && a.tagName === "INPUT";
+  var dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+  if (dirs[k] && !(inInput && (k === "ArrowLeft" || k === "ArrowRight"))){ e.preventDefault(); spatial(dirs[k]); }
+  else if ((k === "Enter" || code === 13) && inInput){
+    e.preventDefault();
+    ({ cityInput: searchCity, churchInput: saveChurch, avTitle: function(){ $("#avText").focus(); }, avText: addQuickAviso, driveInput: saveDrive, driveKeyInput: saveDriveKey }[a.id] || function(){})();
+  }
+});
+
+/* ---------- Atualizações automáticas (GitHub Releases) ---------- */
+var UPD = null, updPending = false, updBusy = false;
+function updOpen(){ return !$("#upd").classList.contains("hidden"); }
+function appVersion(){ try { return IS_APP && window.PainelAndroid.version ? window.PainelAndroid.version() : ""; } catch(e){ return ""; } }
+function setUpdStatus(t){ var el = $("#updStatus"); if (el) el.textContent = t; }
+function renderUpdPane(){
+  var v = appVersion();
+  $("#verCur").textContent = "Versão instalada: " + (v || "—");
+  $("#updCheck").classList.toggle("hidden", !!UPD);
+  $("#updGo").classList.toggle("hidden", !UPD);
+  if (UPD) setUpdStatus("Nova versão disponível: " + UPD.name + ".");
+  else if (!IS_APP) setUpdStatus("As atualizações automáticas funcionam no app da TV.");
+}
+function checkUpdate(manual){
+  if (!IS_APP || !window.PainelAndroid.updateRepo){ renderUpdPane(); return Promise.resolve(null); }
+  var repo = window.PainelAndroid.updateRepo();
+  if (manual) setUpdStatus("Procurando…");
+  return fetchJSON("https://api.github.com/repos/" + repo + "/releases/latest").then(function(r){
+    var m = String(r.tag_name || "").match(/(\d+)\s*$/), n = m ? +m[1] : 0, cur = +window.PainelAndroid.versionCode() || 0;
+    var asset = (r.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+    UPD = n > cur && asset ? { n: n, name: String(r.tag_name).replace(/^v/i, ""), url: asset.browser_download_url } : null;
+    renderUpdPane();
+    if (!UPD && manual) setUpdStatus("Você já está na versão mais nova.");
+    if (UPD && !manual){
+      var d = store.get("igreja.updSkip", null);
+      if (!d || d.n !== UPD.n || Date.now() - d.at > 864e5) showUpdPrompt();
+    }
+    return UPD;
+  }).catch(function(){ if (manual) setUpdStatus("Não consegui verificar agora. Confira a internet e tente de novo."); return null; });
+}
+function showUpdPrompt(){
+  if (!UPD || isOpen()) return;
+  $("#updText").textContent = "A versão " + UPD.name + " já está pronta. A atualização leva menos de um minuto e mantém avisos, missionários e fotos.";
+  if (!updBusy){ $("#updMsg").textContent = ""; $("#updBar").style.width = "0"; $("#updBarW").classList.add("hidden"); $("#updNow").disabled = false; }
+  $("#upd").classList.remove("hidden"); $("#updNow").focus();
+}
+function closeUpd(skip){
+  $("#upd").classList.add("hidden");
+  if (skip && UPD && !updBusy) store.set("igreja.updSkip", { n: UPD.n, at: Date.now() });
+  if (document.activeElement) document.activeElement.blur();
+}
+function startUpdate(){
+  if (!UPD || updBusy) return;
+  if (isOpen()) closeSettings();
+  showUpdPrompt();
+  updBusy = true; $("#updNow").disabled = true; $("#updBarW").classList.remove("hidden");
+  $("#updBar").style.width = "0"; $("#updMsg").textContent = "Baixando a atualização…";
+  $("#updLater").focus();
+  window.PainelAndroid.installUpdate(UPD.url);
+}
+window.painelUpdateProgress = function(p){ $("#updBar").style.width = p + "%"; $("#updMsg").textContent = "Baixando a atualização… " + p + "%"; };
+window.painelUpdateReady = function(){
+  updBusy = false; $("#updBar").style.width = "100%"; $("#updNow").disabled = false;
+  $("#updMsg").textContent = "Na tela que abriu, escolha Instalar. Depois toque em Abrir.";
+};
+window.painelUpdatePermission = function(){
+  updBusy = false; updPending = true; $("#updNow").disabled = false;
+  $("#updMsg").textContent = "Só falta uma permissão: na tela que abriu, ative “MyChurch” e aperte Voltar. A instalação continua sozinha.";
+};
+window.painelUpdateError = function(m){
+  updBusy = false; $("#updNow").disabled = false;
+  $("#updMsg").textContent = "Não foi possível atualizar (" + m + "). Tente de novo em alguns minutos.";
+};
+$("#updNow").onclick = startUpdate;
+$("#updLater").onclick = function(){ closeUpd(true); };
+$("#updCheck").onclick = function(){ checkUpdate(true); };
+$("#updGo").onclick = startUpdate;
+
+/* ---------- Início ---------- */
+cleanLook();
+applyLook();
+tickClock(); setInterval(tickClock, 1000);
+applyNight(); setInterval(applyNight, 60e3);
+setInterval(shiftGrid, 4 * 60e3);
+/* Reavalia avisos vencidos e aniversários a cada 10 minutos (vira o dia sozinho) */
+setInterval(renderContent, 10 * 60e3);
+
+var cw = cacheGet(weatherKey()); if (cw) renderWeather(cw);
+loadWeather(); setInterval(loadWeather, 15 * 60e3);
+restartAvTimer();
+msTimer = setInterval(function(){ stepMiss(1); }, 15e3);
+loadPhotos(); setInterval(loadPhotos, 10 * 60e3); setInterval(nextPhoto, 20e3);
+window.addEventListener("resize", function(){ renderContent(); if (MP.on && MP.cam) mpApply(MP.cam); });
+
+if (IS_APP) saveSettings();
+setTimeout(function(){ checkUpdate(false); }, 12e3); setInterval(function(){ checkUpdate(false); }, 6 * 3600e3);
+if (!S.onboarded) openSettings(); else flashHint();
+})();
+</script>
+</body>
+</html>

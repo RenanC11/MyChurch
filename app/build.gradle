@@ -1,0 +1,54 @@
+plugins {
+    id 'com.android.application'
+}
+
+def buildNumber = (System.getenv('BUILD_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'br.mychurch.tv'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'br.mychurch.tv'
+        minSdk 22
+        targetSdk 34
+        versionCode buildNumber
+        versionName "1.0.${buildNumber}"
+        // Repositório onde o GitHub publica o APK (o app usa isso para se atualizar sozinho)
+        buildConfigField "String", "UPDATE_REPO", "\"${System.getenv('GITHUB_REPOSITORY') ?: 'RenanC11/MyChurch'}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Chave fixa: assim cada versão nova instala por cima da anterior sem apagar as configurações.
+    signingConfigs {
+        painel {
+            storeFile file('painel.keystore')
+            storePassword 'painelcasa'
+            keyAlias 'painel'
+            keyPassword 'painelcasa'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.painel
+        }
+        debug {
+            signingConfig signingConfigs.painel
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
