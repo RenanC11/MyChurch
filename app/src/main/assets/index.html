@@ -12,8 +12,9 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{font-size:calc(100vh / 54)}
-body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;transition:filter 3s}
-body.night{filter:brightness(.55)}
+body{background:var(--bg);color:var(--text);font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+#nightVeil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:40;transition:opacity 3s}
+body.night #nightVeil{opacity:.45}
 .num{font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 .hidden{display:none !important}
@@ -179,19 +180,20 @@ body.bg-fotos #vMinimal .m-greet, body.bg-fotos #vMinimal .m-date{color:rgba(255
 /* ---------- Layout 4: Mapa dos missionários ---------- */
 body.lay-mapa #vMapa{display:block}
 #vMapa{overflow:hidden;background:radial-gradient(130% 120% at 50% 45%, var(--deep) 0%, var(--bg) 70%)}
-.mp-stage{position:absolute;left:0;top:0;transform-origin:0 0}
-.mp-stage.moving{will-change:transform}
-.mp-stage svg{display:block}
-.mp-land{fill:var(--mland)}
-.mp-borders{fill:none;stroke:var(--mborder);stroke-width:1.6;stroke-linejoin:round}
+.mp-world{position:absolute;left:0;top:0;display:block;transform-origin:0 0;will-change:transform;backface-visibility:hidden}
+.mp-detail{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;pointer-events:none}
+.mp-detail.show{opacity:1}
+.mp-veil{position:absolute;inset:0;background:var(--bg);opacity:0;transition:opacity .4s ease;pointer-events:none;z-index:1}
+.mp-veil.show{opacity:1}
 .mp-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right, var(--bg) 0%, rgba(0,0,0,0) 46%),linear-gradient(to bottom, var(--bg) 0, rgba(0,0,0,0) 16%, rgba(0,0,0,0) 84%, var(--bg) 100%);opacity:0;transition:opacity 1.2s ease}
 #vMapa.focus .mp-shade{opacity:.92}
 #vMapa.ov .mp-shade{opacity:.55;background:linear-gradient(to bottom, var(--bg) 0, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 85%, var(--bg) 100%)}
 .mp-arc{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;-webkit-mask-image:linear-gradient(to right,transparent 0,transparent 40%,#000 58%);mask-image:linear-gradient(to right,transparent 0,transparent 40%,#000 58%)}
 #vMapa.ov .mp-arc{-webkit-mask-image:none;mask-image:none}
-.mp-arc path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:.9}
+.mp-arc path{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;opacity:.9;stroke-dasharray:1 1;stroke-dashoffset:1}
+.mp-arc.draw path{transition:stroke-dashoffset 1.1s ease-out;stroke-dashoffset:0}
 .mp-marks{position:absolute;inset:0;pointer-events:none}
-.mk{position:absolute;left:0;top:0;width:0;height:0}
+.mk{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
 .mk .dot{position:absolute;left:-.55rem;top:-.55rem;width:1.1rem;height:1.1rem;border-radius:50%;background:var(--accent);box-shadow:0 0 0 .25rem rgba(0,0,0,.35)}
 .mk .dot:after{content:"";position:absolute;inset:-.2rem;border-radius:50%;border:2px solid var(--accent);animation:ping 2.4s ease-out infinite}
 @keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.2);opacity:0}}
@@ -200,7 +202,7 @@ body.lay-mapa #vMapa{display:block}
 .mk.home .dot{background:var(--text);width:.9rem;height:.9rem;left:-.45rem;top:-.45rem}
 .mk.home .dot:after{display:none}
 .mk.home .lb{color:var(--soft);font-size:.95rem}
-.mk .pin{position:absolute;left:-3.4rem;bottom:1.1rem;width:6.8rem;height:6.8rem;border-radius:50%;border:.3rem solid var(--accent);background:var(--card) center/cover no-repeat;box-shadow:0 .6rem 2rem rgba(0,0,0,.55);transform:scale(0);transform-origin:50% 120%;transition:transform .6s cubic-bezier(.3,1.5,.5,1);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:600;color:var(--soft)}
+.mk .pin{position:absolute;left:-3.4rem;bottom:1.1rem;width:6.8rem;height:6.8rem;border-radius:50%;border:.3rem solid var(--accent);background:var(--card) center/cover no-repeat;transform:scale(0);transform-origin:50% 120%;transition:transform .6s cubic-bezier(.3,1.5,.5,1);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:600;color:var(--soft)}
 .mk .pin:after{content:"";position:absolute;left:50%;bottom:-1.05rem;margin-left:-.6rem;border:.6rem solid transparent;border-top:.75rem solid var(--accent)}
 .mk.on .pin{transform:scale(1)}
 .mk.on .dot{transform:scale(1.25)}
@@ -222,7 +224,7 @@ body.lay-mapa #vMapa{display:block}
 .mp-card.show > :nth-child(4){transition-delay:.36s}
 .mp-card.show > :nth-child(5){transition-delay:.48s}
 .mc-k{font-size:1rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--muted);margin-bottom:1.6rem}
-.mc-photo{width:15rem;height:15rem;border-radius:50%;object-fit:cover;border:.35rem solid var(--accent);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:4.4rem;font-weight:600;color:var(--soft);margin-bottom:1.8rem;box-shadow:0 1rem 3rem rgba(0,0,0,.45)}
+.mc-photo{width:15rem;height:15rem;border-radius:50%;object-fit:cover;border:.35rem solid var(--accent);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:4.4rem;font-weight:600;color:var(--soft);margin-bottom:1.8rem}
 .mc-name{font-size:4rem;font-weight:600;line-height:1.08;letter-spacing:-.01em}
 .mc-place{display:flex;align-items:center;gap:.6rem;font-size:2rem;color:var(--soft);margin-top:1rem}
 .mc-place .ico{color:var(--accent)}
@@ -268,6 +270,12 @@ body.light .bd-card{background:#fff}
 .pv-map b:after{content:"";height:14%;width:100%;background:#e8edf3;border-radius:.2rem}
 .pv-map svg{position:absolute;inset:0;width:100%;height:100%}
 
+.gear{position:fixed;right:1.6rem;bottom:1.6rem;z-index:6;display:none;align-items:center;gap:.6rem;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:2rem;padding:.7rem 1.2rem;font-size:1.05rem;cursor:pointer}
+.gear .ico{width:1.4rem;height:1.4rem}
+html.mouseui.mouse .gear{display:inline-flex}
+html.mouseui.nomouse, html.mouseui.nomouse *{cursor:none !important}
+.gear.fs{right:auto;left:1.6rem}
+html.pc .gear.fs{display:none !important}
 .k-hint{position:fixed;left:50%;transform:translateX(-50%);top:1.2rem;font-size:.85rem;color:#fff;background:rgba(0,0,0,.45);padding:.45rem .8rem;border-radius:.7rem;z-index:5;transition:opacity 1s}
 .k-hint kbd{color:#fff;border-color:rgba(255,255,255,.4)}
 .k-hint.off{opacity:0}
@@ -318,6 +326,11 @@ button.primary{background:var(--text);color:var(--bg);font-weight:600;border-col
 .mine{margin:0 0 .8rem}
 .chips{display:flex;flex-wrap:wrap;gap:.6rem}
 .note{color:var(--muted);font-size:.95rem;line-height:1.45}
+.pc-only{display:none}
+.web-only{display:none}
+html.web .web-only{display:block}
+html.web .app-only{display:none}
+html.pc .pc-only{display:block}
 
 .layouts{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
 .lay{display:flex;flex-direction:column;gap:.8rem;padding:1rem;text-align:left;border-radius:1rem;position:relative}
@@ -386,7 +399,7 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
         <div class="time num js-time" data-sec="1">--:--</div>
         <div class="date js-date"></div>
       </div>
-      <div class="hint"><kbd>OK</kbd> configurar · <kbd>◀ ▶</kbd> avisos · <kbd>▲ ▼</kbd> missionários</div>
+      <div class="hint"><kbd class="js-ok">OK</kbd> configurar · <kbd>◀ ▶</kbd> avisos · <kbd>▲ ▼</kbd> missionários</div>
     </section>
     <section class="card" id="weather" data-w="weather">
       <h2><span id="wTitle">Tempo</span><span id="wUpd"></span></h2>
@@ -456,7 +469,9 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 
 <!-- Layout 4: Mapa dos missionários -->
 <main class="view" id="vMapa">
-  <div class="mp-stage" id="mpStage"></div>
+  <canvas class="mp-world" id="mpWorld" width="16" height="8"></canvas>
+  <canvas class="mp-detail" id="mpDetail"></canvas>
+  <div class="mp-veil" id="mpVeil"></div>
   <div class="mp-shade"></div>
   <svg class="mp-arc" id="mpArc"><path id="mpArcPath" pathLength="1" d=""/></svg>
   <div class="mp-marks" id="mpMarks"></div>
@@ -467,7 +482,10 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
   <div class="mp-empty hidden" id="mpEmpty"></div>
 </main>
 
+<div id="nightVeil"></div>
 <div class="k-hint" id="kHint"><kbd>OK</kbd> configurações</div>
+<button class="gear fs" id="fsBtn" title="Tela cheia"><svg viewBox="0 0 24 24" class="ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
+<button class="gear" id="gear" title="Configurações"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
 <div class="toast" id="toast"></div>
 
 <div class="overlay hidden" id="upd">
@@ -492,6 +510,13 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
       <div class="panes" id="panes">
 
         <section class="pane" data-pane="celular">
+          <div class="web-only">
+            <h3>Editar conteúdo</h3>
+            <div class="desc">O editor abre em outra aba deste navegador. Lá você cadastra avisos, missionários (com foto e lugar no mapa), aniversariantes e fotos. O que você salvar aparece aqui na hora.</div>
+            <div class="chips"><button data-f class="on" id="openEditor">Abrir o editor</button></div>
+            <div class="note" style="margin-top:1rem">Os dados ficam guardados neste navegador, neste aparelho. Para mostrar em outro computador ou TV, cadastre lá também, ou use o app da TV ou o programa do Windows, que são configurados pelo celular.</div>
+          </div>
+          <div class="app-only">
           <h3>Configure pelo celular</h3>
           <div class="desc">É o jeito mais fácil: cadastre avisos e missionários pelo celular e eles aparecem aqui na hora.</div>
           <div class="phone" id="phoneBox">
@@ -501,6 +526,7 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
               <div class="note">O celular precisa estar no mesmo Wi-Fi da TV. Por lá você cadastra avisos (com data, hora, local e cartaz), missionários (com foto e motivos de oração), envia fotos e muda o visual.</div>
               <div class="mono" id="phoneUrl"></div>
             </div>
+          </div>
           </div>
         </section>
 
@@ -593,6 +619,16 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 
         <section class="pane" data-pane="tela">
           <h3>Tela</h3>
+          <div class="group pc-only" id="pcGroup">
+            <label>Programa no computador</label>
+            <div class="chips"><button data-f id="pcAuto">Abrir junto com o Windows</button><button data-f id="pcDisplay">Mudar para o outro monitor</button><button data-f id="pcQuit">Fechar o MyChurch</button></div>
+            <div class="note" style="margin-top:.6rem">Atalhos: <kbd>F11</kbd> tela cheia · <kbd>F9</kbd> outro monitor · <kbd>Ctrl</kbd>+<kbd>Q</kbd> fechar.</div>
+          </div>
+          <div class="group">
+            <label>Animação do mapa</label>
+            <div class="chips"><button data-f data-anim="auto">Automática</button><button data-f data-anim="zoom">Sempre com zoom</button><button data-f data-anim="simples">Sem zoom (TV mais lenta)</button></div>
+            <div class="note" id="animNote" style="margin-top:.6rem"></div>
+          </div>
           <div class="group">
             <label>Escurecer a tela à noite (23h às 6h)</label>
             <div class="chips"><button data-f id="nightOn">Ligado</button><button data-f id="nightOff">Desligado</button></div>
@@ -610,6 +646,7 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 </div>
 
 <script src="qrcode.js"></script>
+<script src="navegador.js"></script>
 <script src="config.js"></script>
 <script src="mapa.js"></script>
 <script src="fotos/lista.js"></script>
@@ -625,6 +662,20 @@ var store = {
 function cacheSet(k, d){ store.set("igreja.cache." + k, d); }
 function cacheGet(k){ return store.get("igreja.cache." + k, null); }
 var IS_APP = !!(window.PainelAndroid);
+var IS_PC = IS_APP && !!(window.PainelAndroid.isDesktop && window.PainelAndroid.isDesktop());
+var IS_WEB = !IS_APP && !!(window.MCLocal && window.MCLocal.on);   /* site no navegador */
+var OKK = IS_PC || IS_WEB ? "Enter" : "OK";
+if (IS_PC || IS_WEB) document.documentElement.classList.add("mouseui");
+if (IS_WEB) document.documentElement.classList.add("web");   /* tecla de abrir as configurações: controle da TV ou teclado */
+if (IS_PC) document.documentElement.classList.add("pc");
+/* No computador, os textos que falam da TV passam a falar do computador */
+var PC_TXT = [[/Sem zoom \(TV mais lenta\)/g, "Sem zoom (computador mais lento)"], [/se a TV ficar lenta/g, "se o computador ficar lento"], [/Esta TV ficou lenta/g, "Este computador ficou lento"],
+  [/\bpela TV\b/g, "pelo computador"], [/\bda TV\b/g, "do computador"], [/\bna TV\b/g, "no computador"], [/\bà TV\b/g, "ao computador"], [/\ba TV\b/g, "o computador"], [/\bA TV\b/g, "O computador"], [/\bno controle\b/g, "no teclado"], [/\bcom o controle\b/g, "com o teclado"]];
+function pcText(root){
+  if (!IS_PC || !root) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+  while ((n = w.nextNode())){ var t = n.nodeValue, o = t; PC_TXT.forEach(function(r){ t = t.replace(r[0], r[1]); }); if (t !== o) n.nodeValue = t; }
+}
 
 /* ---------- Configurações ---------- */
 var DEFAULTS = {
@@ -661,6 +712,7 @@ function mediaUrl(name){
   if (!name) return "";
   if (/^(https?:|file:|content:|data:)/.test(name)) return name;
   try { if (IS_APP && window.PainelAndroid.mediaBase) return window.PainelAndroid.mediaBase() + encodeURIComponent(name); } catch(e){}
+  if (IS_WEB){ var u = window.MCLocal.mediaUrl(name); if (u) return u; }
   return "midia/" + encodeURIComponent(name);
 }
 
@@ -837,7 +889,8 @@ function avisoSlideHtml(a, big){
 function emptyHow(what){
   var pi = phoneInfo();
   if (pi) return '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>' + what + '</b>.</div></div>';
-  return "Aperte <b>OK</b> no controle para cadastrar.";
+  if (IS_WEB) return "Mova o mouse, clique em <b>Configurações</b> e depois em <b>Abrir o editor</b>.";
+  return IS_PC ? "Clique em <b>Configurações</b> (mova o mouse) ou aperte <b>Enter</b> para cadastrar." : "Aperte <b>OK</b> no controle para cadastrar.";
 }
 function renderAvisos(){
   var list = activeAvisos();
@@ -985,25 +1038,35 @@ function anivSlideHtml(pg){
 
 /* ---------- Mapa dos missionários (layout "mapa") ---------- */
 var M = window.MAPA || null;
-var MP = { on: false, cam: null, steps: [], si: -1, timer: null, raf: 0, marks: {}, home: null, arcTo: null, arcP: 0, k: 1, tx: 0, ty: 0 };
+var MP = { on: false, cam: null, steps: [], si: -1, timer: null, raf: 0, marks: {}, home: null, arcTo: null, arcP: 0, k: 1, tx: 0, ty: 0,
+  land: null, borders: null, world: null, colors: "", slow: !!store.get("igreja.mapSlow", false) };
+/* Animação: "auto" (com zoom; troca para sem zoom se a TV for lenta), "zoom" ou "simples" */
+function mpSimple(){ return S.mapAnim === "simples" || (S.mapAnim !== "zoom" && MP.slow); }
 function mpProj(lat, lon){
   var la = Math.max(M.BOT - 2, Math.min(M.TOP, +lat));
   return [(+lon + 180) / 360 * M.W, M.Y0 - M.R * 1.25 * Math.log(Math.tan(Math.PI / 4 + 0.4 * la * Math.PI / 180))];
 }
 function hasGeo(m){ return m && isFinite(parseFloat(m.lat)) && isFinite(parseFloat(m.lon)) && m.lat !== "" && m.lon !== ""; }
-function mpSize(){ var v = $("#vMapa"); return { w: v.clientWidth || innerWidth, h: v.clientHeight || innerHeight }; }
+var MPZ = null;
+function mpSize(){ if (!MPZ || !MPZ.w){ var v = $("#vMapa"); MPZ = { w: v.clientWidth || innerWidth, h: v.clientHeight || innerHeight }; } return MPZ; }
+window.addEventListener("resize", function(){ MPZ = null; });
 /* Câmera = [x, y, largura visível], em unidades do mapa (como o zoom do d3) */
 function worldCam(){ var z = mpSize(), k = Math.min(z.w / M.W, z.h / M.H) * 1.02; return [M.W / 2, M.H / 2 + 40, z.w / k]; }
 function targetCam(p){ var z = mpSize(), k0 = Math.min(z.w / M.W, z.h / M.H), w = z.w / (k0 * 4.6); return [p[0] - w * 0.16, p[1], w]; }
+function mpCanvasSize(cv){
+  var z = mpSize(), r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(z.w * r), h = Math.round(z.h * r);
+  if (w * h > 2073600){ var f = Math.sqrt(2073600 / (w * h)); w = Math.round(w * f); h = Math.round(h * f); }
+  if (cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  return w / z.w;
+}
 function mpApply(c){
   var z = mpSize(), k = z.w / c[2];
   MP.k = k; MP.tx = z.w / 2 - c[0] * k; MP.ty = z.h / 2 - c[1] * k;
-  $("#mpStage").style.transform = "translate(" + MP.tx.toFixed(1) + "px," + MP.ty.toFixed(1) + "px) scale(" + k.toFixed(5) + ")";
+  if (MP.world) MP.world.style.transform = "translate3d(" + MP.tx.toFixed(1) + "px," + MP.ty.toFixed(1) + "px,0) scale(" + (k * M.W / MP.world.width).toFixed(5) + ")";
   Object.keys(MP.marks).forEach(function(id){
     var mk = MP.marks[id], x = mk.p[0] * k + MP.tx, y = mk.p[1] * k + MP.ty;
     mk.el.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px)";
   });
-  mpArc();
 }
 function mpArc(){
   var path = $("#mpArcPath");
@@ -1013,7 +1076,6 @@ function mpArc(){
   if (d < 30){ path.setAttribute("d", ""); return; }
   var cx = (a[0] + b[0]) / 2 + dy * .25, cy = (a[1] + b[1]) / 2 - Math.abs(dx) * .25 - d * .08;
   path.setAttribute("d", "M" + a[0].toFixed(1) + " " + a[1].toFixed(1) + "Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + b[0].toFixed(1) + " " + b[1].toFixed(1));
-  path.style.strokeDasharray = Math.min(1, MP.arcP).toFixed(3) + " 1";
 }
 /* Zoom suave entre dois pontos (van Wijk & Nuij, mesma ideia do d3.interpolateZoom) */
 function zoomPath(p0, p1){
@@ -1035,28 +1097,48 @@ function zoomPath(p0, p1){
 }
 function ease(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 function mpFly(to, arc, done){
-  cancelAnimationFrame(MP.raf);
-  var from = MP.cam || worldCam(), f = zoomPath(from, to), dur = Math.max(1600, Math.min(4200, f.S * 1250)), t0 = 0, stage = $("#mpStage");
-  if (Math.abs(from[0] - to[0]) < 1 && Math.abs(from[1] - to[1]) < 1 && Math.abs(from[2] / to[2] - 1) < .01) dur = 300;
-  MP.arcTo = arc; MP.arcP = 0;
-  stage.classList.add("moving");
+  cancelAnimationFrame(MP.raf); clearTimeout(MP.ft);
+  var from = MP.cam || worldCam(), det = $("#mpDetail"), veil = $("#mpVeil");
+  var same = Math.abs(from[0] - to[0]) < 1 && Math.abs(from[1] - to[1]) < 1 && Math.abs(from[2] / to[2] - 1) < .01;
+  MP.arcTo = arc; MP.arcP = 0; $("#mpArc").classList.remove("draw"); mpArc();
+  function arrive(){
+    MP.cam = to; MP.arcP = arc ? 1 : 0; mpApply(to); mpArc();
+    /* desenha o mapa nítido com a tela parada e só depois mostra o cartão */
+    MP.ft = setTimeout(function(){
+      if (!MP.on) return;
+      mpDetailFor(to); det.classList.add("show"); veil.classList.remove("show");
+      void $("#mpArc").offsetWidth; $("#mpArc").classList.add("draw");
+      if (done) done();
+    }, 30);
+  }
+  if (same){ if (!det.classList.contains("show")) arrive(); else if (done) done(); return; }
+  det.classList.remove("show");
+  if (mpSimple()){
+    /* sem zoom: escurece, troca o lugar e clareia */
+    veil.classList.add("show");
+    MP.ft = setTimeout(function(){ if (MP.on) arrive(); }, 420);
+    return;
+  }
+  var f = zoomPath(from, to), dur = Math.max(1800, Math.min(4200, f.S * 1250)), t0 = 0, last = 0, n = 0, slowF = 0;
   function frame(now){
     if (!MP.on) return;
     if (!t0) t0 = now;
+    if (last){ n++; if (now - last > 60) slowF++; }
+    last = now;
     var p = Math.min(1, (now - t0) / dur), c = f(ease(p));
-    MP.cam = c; MP.arcP = arc ? Math.max(0, (p - .25) / .7) : 0; mpApply(c);
+    MP.cam = c; mpApply(c);
     if (p < 1) MP.raf = requestAnimationFrame(frame);
-    else { MP.cam = to; mpApply(to); stage.classList.remove("moving"); if (done) done(); }
+    else {
+      /* TV lenta (muitos quadros acima de 60 ms): no modo automático passa a usar a transição sem zoom */
+      if (S.mapAnim !== "zoom" && n > 5 && slowF / n > .35){ MP.slow = true; store.set("igreja.mapSlow", true); }
+      arrive();
+    }
   }
   MP.raf = requestAnimationFrame(frame);
 }
 function mpBuild(){
   if (!M) return;
-  var st = $("#mpStage");
-  if (!st.firstChild){
-    st.style.width = M.W + "px"; st.style.height = M.H + "px";
-    st.innerHTML = '<svg width="' + M.W + '" height="' + M.H + '" viewBox="0 0 ' + M.W + " " + M.H + '"><path class="mp-land" d="' + M.land + '"/><path class="mp-borders" d="' + M.borders + '"/></svg>';
-  }
+  mpWorld();
   var box = $("#mpMarks"), html = "";
   MP.marks = {}; MP.home = S.city && isFinite(S.city.lat) ? mpProj(S.city.lat, S.city.lon) : null;
   if (MP.home) html += '<div class="mk home" data-mk="home"><div class="dot"></div><div class="lb">' + esc(S.igreja || "Nossa igreja") + '</div></div>';
@@ -1071,6 +1153,29 @@ function mpBuild(){
     var id = el.getAttribute("data-mk"), m = id === "home" ? null : S.missionarios.filter(function(x){ return x.id === id; })[0];
     MP.marks[id] = { el: el, p: id === "home" ? MP.home : mpProj(m.lat, m.lon) };
   });
+}
+/* Cores do mapa conforme o tema */
+function mpColors(){ var cs = getComputedStyle(document.documentElement); return { land: cs.getPropertyValue("--mland").trim() || "#2a3442", border: cs.getPropertyValue("--mborder").trim() || "#0a0e13" }; }
+function mpPaint(g, k, ox, oy, w, h, col){
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h);
+  g.setTransform(k, 0, 0, k, ox, oy);
+  g.fillStyle = col.land; g.fill(MP.land);
+  g.strokeStyle = col.border; g.lineWidth = 1.3 / k; g.lineJoin = "round"; g.stroke(MP.borders);
+}
+/* Desenha o mapa-múndi uma única vez numa imagem. O zoom só estica essa imagem (leve para a TV). */
+function mpWorld(){
+  if (!MP.land){ MP.land = new Path2D(M.land); MP.borders = new Path2D(M.borders); }
+  var col = mpColors(), key = col.land + col.border;
+  if (MP.world && MP.colors === key) return;
+  var RW = 2048, RH = Math.round(RW * M.H / M.W), c = MP.world;
+  if (!c){ c = $("#mpWorld"); c.width = RW; c.height = RH; MP.world = c; }
+  mpPaint(c.getContext("2d"), RW / M.W, 0, 0, RW, RH, col);
+  MP.colors = key;
+}
+/* Mapa nítido só da área na tela, desenhado quando a câmera para */
+function mpDetailFor(cam){
+  var cv = $("#mpDetail"), z = mpSize(), sx = mpCanvasSize(cv), k = z.w / cam[2];
+  mpPaint(cv.getContext("2d"), k * sx, (z.w / 2 - cam[0] * k) * sx, (z.h / 2 - cam[1] * k) * sx, cv.width, cv.height, mpColors());
 }
 function mpSteps(){
   var st = [];
@@ -1097,7 +1202,7 @@ function mpShow(step){
   if (step.t === "vazio"){
     v.classList.remove("focus"); mpMarkOn(null); $("#mpTitle").innerHTML = "";
     var what = [S.show.miss ? "missionários" : "", S.show.avisos ? "avisos" : "", S.show.aniv ? "aniversariantes do período" : ""].filter(Boolean);
-    $("#mpEmpty").innerHTML = (what.length ? "Ainda não há " + what.join(", ").replace(/, ([^,]*)$/, " nem $1") + " para mostrar." : "Nada escolhido para aparecer na tela.<br>Aperte <b>OK</b> e veja “O que mostrar”.") +
+    $("#mpEmpty").innerHTML = (what.length ? "Ainda não há " + what.join(", ").replace(/, ([^,]*)$/, " nem $1") + " para mostrar." : "Nada escolhido para aparecer na tela.<br>Aperte <b>" + OKK + "</b> e veja “O que mostrar”.") +
       (what.length ? "<br>" + emptyHow("Missionários, Avisos ou Aniversários") : "");
     $("#mpEmpty").classList.remove("hidden");
     mpFly(worldCam(), null, function(){ MP.timer = setTimeout(function(){ mpNext(1); }, 20000); });
@@ -1119,7 +1224,7 @@ function mpShow(step){
     (m.campo ? '<div class="mc-place">' + ICO.pin + esc(m.campo) + '</div>' : "") +
     (m.org ? '<div class="mc-org">' + esc(m.org) + '</div>' : "");
   mpFly(geo ? targetCam(p) : worldCam(), p, function(){
-    mpMarkOn(geo ? m.id : null); card.classList.add("show"); MP.arcP = 1; mpArc();
+    mpMarkOn(geo ? m.id : null); card.classList.add("show");
     MP.timer = setTimeout(function(){ mpNext(1); }, hold);
   });
 }
@@ -1132,10 +1237,10 @@ function mpNext(dir){
 function mpStart(){
   if (MP.on || !M) return;
   MP.on = true; mpBuild();
-  MP.cam = worldCam(); mpApply(MP.cam);
+  MP.cam = worldCam(); mpApply(MP.cam); mpDetailFor(MP.cam); $("#mpDetail").classList.add("show");
   MP.steps = mpSteps(); MP.si = -1; mpNext(1);
 }
-function mpStop(){ MP.on = false; clearTimeout(MP.timer); cancelAnimationFrame(MP.raf); $("#mpStage").classList.remove("moving"); }
+function mpStop(){ MP.on = false; clearTimeout(MP.timer); clearTimeout(MP.ft); cancelAnimationFrame(MP.raf); $("#mpDetail").classList.remove("show"); $("#mpVeil").classList.remove("show"); }
 function mpRestart(){ mpStop(); if (S.layout === "mapa") mpStart(); }
 
 /* ---------- Fotos (Google Drive, enviadas pelo celular ou lista local) ---------- */
@@ -1202,6 +1307,7 @@ function photoHelp(){
 function loadPhotos(){
   var local = [];
   try { if (IS_APP && window.PainelAndroid.listPhotos) local = JSON.parse(window.PainelAndroid.listPhotos()) || []; } catch(e){}
+  if (IS_WEB) local = local.concat(window.MCLocal.photoUrls());
   if (window.PAINEL_FOTOS && window.PAINEL_FOTOS.length){
     local = local.concat(window.PAINEL_FOTOS.map(function(n){ return /^(https?:|file:|content:|data:)/.test(n) ? n : "fotos/" + n; }));
   }
@@ -1332,7 +1438,7 @@ function applyLook(){
   renderChurch();
   renderContent();
   renderWeatherMini();
-  if (S.layout === "mapa"){ if (!MP.on) mpStart(); } else mpStop();
+  if (S.layout === "mapa"){ if (!MP.on) mpStart(); else if (M){ mpWorld(); if (MP.cam && $("#mpDetail").classList.contains("show")) mpDetailFor(MP.cam); } } else mpStop();
 }
 
 /* Versões compactas usadas no porta-retratos e no minimalista */
@@ -1368,7 +1474,7 @@ function renderAgendaMini(){
   setAll(".js-agmini", '<div class="mini">' + dbox(e.d) + '<div class="mx"><small>Próximo evento</small><b>' + esc(e.title) + '</b><small><em>' + esc(dayLabel(e.d) + (e.h ? " · " + hora(e.h) : "")) + '</em>' + (e.sub ? " · " + esc(e.sub) : "") + '</small></div></div>');
 }
 var hintTimer = null;
-function flashHint(){ var h = $("#kHint"); h.innerHTML = S.layout === "mapa" ? "<kbd>OK</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>OK</kbd> configurações"; if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
+function flashHint(){ var h = $("#kHint"); h.innerHTML = (IS_WEB ? "<kbd>F</kbd> tela cheia · " : "") + (S.layout === "mapa" ? "<kbd>" + OKK + "</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>" + OKK + "</kbd> configurações") + (IS_PC ? " · <kbd>F11</kbd> tela cheia" + (window.PainelAndroid.displays() > 1 ? " · <kbd>F9</kbd> outro monitor" : "") : ""); if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
 
 /* ---------- Configurações (menu lateral) e primeira abertura (assistente) ---------- */
 var settingsEl = $("#settings");
@@ -1386,7 +1492,7 @@ function phoneInfo(){
 function qrSvg(text){
   try { var q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){ return ""; }
 }
-function tabsAvailable(){ return TABS.filter(function(t){ return t[0] !== "celular" || PHONE; }); }
+function tabsAvailable(){ return TABS.filter(function(t){ return t[0] !== "celular" || PHONE || IS_WEB; }).map(function(t){ return t[0] === "celular" && IS_WEB ? ["celular", "Editar conteúdo"] : t; }); }
 
 function showPane(id){
   curTab = id;
@@ -1406,15 +1512,15 @@ function renderChrome(){
   if (wizard){
     var id = WIZ[wizStep];
     $("#setTitle").textContent = wizStep === 0 ? "Bem-vindo ao MyChurch" : ({ igreja: "Igreja e cidade", layout: "Escolha o layout", mostrar: "O que aparece na tela", cores: "Cores e fundo" }[id] || "Configurar");
-    $("#setLead").textContent = id === "celular" ? "Configure pelo celular ou siga os passos aqui com o controle." : "Passo " + (wizStep + 1) + " de " + WIZ.length + ". Dá para mudar tudo depois apertando OK.";
-    var names = { celular: "Celular", igreja: "Igreja", layout: "Layout", mostrar: "Conteúdo", cores: "Cores" };
+    $("#setLead").textContent = id === "celular" ? (IS_WEB ? "Cadastre o conteúdo no editor ou siga os passos aqui." : "Configure pelo celular ou siga os passos aqui com o controle.") : "Passo " + (wizStep + 1) + " de " + WIZ.length + ". Dá para mudar tudo depois apertando OK.";
+    var names = { celular: IS_WEB ? "Editor" : "Celular", igreja: "Igreja", layout: "Layout", mostrar: "Conteúdo", cores: "Cores" };
     $("#steps").innerHTML = WIZ.map(function(s, i){
       return (i ? "<b></b>" : "") + '<span class="' + (i === wizStep ? "on" : i < wizStep ? "done" : "") + '"><i>' + (i < wizStep ? "✓" : i + 1) + "</i>" + names[s] + "</span>";
     }).join("");
     $("#prevBtn").classList.toggle("hidden", wizStep === 0);
     $("#prevBtn").textContent = "Voltar";
-    $("#nextBtn").textContent = wizStep === WIZ.length - 1 ? "Começar" : (id === "celular" ? "Configurar pela TV" : "Próximo");
-    $("#footHint").innerHTML = id === "celular" ? "Ou leia o código com o celular: a TV atualiza sozinha." : "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>OK</kbd> escolher · <kbd>Voltar</kbd> passo anterior";
+    $("#nextBtn").textContent = wizStep === WIZ.length - 1 ? "Começar" : (id === "celular" ? (IS_WEB ? "Próximo" : "Configurar pela TV") : "Próximo");
+    $("#footHint").innerHTML = id === "celular" ? (IS_WEB ? "Dá para abrir o editor depois, em Configurações." : "Ou leia o código com o celular: a TV atualiza sozinha.") : "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>" + OKK + "</kbd> escolher · <kbd>" + (IS_PC ? "Esc" : "Voltar") + "</kbd> passo anterior";
     showPane(id);
   } else {
     $("#setTitle").textContent = "Configurações";
@@ -1422,9 +1528,10 @@ function renderChrome(){
     $("#steps").innerHTML = "";
     $("#prevBtn").classList.add("hidden");
     $("#nextBtn").textContent = "Concluir";
-    $("#footHint").innerHTML = "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>OK</kbd> escolher · <kbd>Voltar</kbd> menu / fechar";
+    $("#footHint").innerHTML = "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>" + OKK + "</kbd> escolher · <kbd>" + (IS_PC ? "Esc" : "Voltar") + "</kbd> menu / fechar";
     showPane(curTab);
   }
+  pcText(settingsEl);
 }
 
 function avisoStatus(a){
@@ -1536,11 +1643,21 @@ function renderPanes(){
   renderUpdPane();
 
   /* Tela */
+  if (IS_PC){
+    var auto = !!window.PainelAndroid.autoStart();
+    $("#pcAuto").className = auto ? "on" : ""; $("#pcAuto").textContent = (auto ? "✓ " : "") + "Abrir junto com o Windows";
+    $("#pcDisplay").classList.toggle("hidden", !(window.PainelAndroid.displays() > 1));
+  }
+  bindAll("[data-anim]", function(b){
+    var v = b.getAttribute("data-anim"); b.className = (S.mapAnim || "auto") === v ? "on" : "";
+    b.onclick = function(){ S.mapAnim = v; if (v === "zoom") { MP.slow = false; store.set("igreja.mapSlow", false); } saveSettings(); renderPanes(); focusSel('[data-anim="' + v + '"]'); };
+  });
+  $("#animNote").textContent = (S.mapAnim || "auto") === "auto" ? (MP.slow ? "Esta TV ficou lenta no zoom, então o mapa está trocando de lugar sem zoom." : "Usa o zoom; se a TV ficar lenta, troca sozinha para a transição sem zoom.") : "";
   $("#nightOn").className = S.night ? "on" : ""; $("#nightOff").className = S.night ? "" : "on";
 }
-function renderSettings(){ PHONE = phoneInfo(); renderPanes(); renderChrome(); }
+function renderSettings(){ PHONE = phoneInfo(); renderPanes(); renderChrome(); pcText(settingsEl); }
 /* Aplica na hora o que mudou na aparência, salva e redesenha as opções */
-function commit(){ saveSettings(); applyLook(); renderPanes(); mpRestart(); }
+function commit(){ saveSettings(); applyLook(); renderPanes(); pcText(settingsEl); mpRestart(); }
 
 function focusSel(sel){ var el = settingsEl.querySelector(sel); if (el) el.focus(); }
 function paneEls(){ var p = $("#panes .pane.active"); return p ? [].filter.call(p.querySelectorAll("[data-f]"), function(el){ return el.offsetParent !== null; }) : []; }
@@ -1549,8 +1666,8 @@ function focusFirstInPane(){ var f = paneEls(); (f[0] || $("#nextBtn")).focus();
 function openSettings(tab){
   PHONE = phoneInfo();
   wizard = !S.onboarded;
-  if (wizard){ WIZ = (PHONE ? ["celular"] : []).concat(["igreja", "layout", "mostrar", "cores"]); wizStep = 0; }
-  else curTab = tab || (PHONE ? "celular" : "igreja");
+  if (wizard){ WIZ = (PHONE || IS_WEB ? ["celular"] : []).concat(["igreja", "layout", "mostrar", "cores"]); wizStep = 0; }
+  else curTab = tab || (PHONE || IS_WEB ? "celular" : "igreja");
   renderSettings();
   settingsEl.classList.remove("hidden");
   if (wizard) focusFirstInPane();
@@ -1574,10 +1691,10 @@ $("#nextBtn").onclick = function(){ if (wizard) wizGo(1); else closeSettings(); 
 $("#prevBtn").onclick = function(){ wizGo(-1); };
 
 function toast(msg){
-  var t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  var t = $("#toast"); t.textContent = msg; pcText(t); t.classList.add("show");
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove("show"); }, 4000);
 }
-var REMOTE_KEYS = ["igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
+var REMOTE_KEYS = ["mapAnim", "igreja", "city", "avisos", "missionarios", "aniversariantes", "anivPeriodo", "tempo", "night", "driveFolder", "driveKey", "layout", "show", "theme", "accent", "bg"];
 window.painelRemote = function(json){
   var o; try { o = JSON.parse(json); } catch(e){ return; }
   var before = { city: JSON.stringify(S.city), drive: S.driveFolder + "|" + S.driveKey, tempo: S.tempo, av: JSON.stringify(S.avisos), ms: JSON.stringify(S.missionarios), an: JSON.stringify(S.aniversariantes) + S.anivPeriodo };
@@ -1586,7 +1703,7 @@ window.painelRemote = function(json){
   S.onboarded = true; saveSettings();
   if (JSON.stringify(S.city) !== before.city) loadWeather();
   if (S.tempo !== before.tempo) restartAvTimer();
-  var msg = "Configurações atualizadas pelo celular";
+  var msg = IS_WEB ? "Configurações atualizadas" : "Configurações atualizadas pelo celular";
   if (JSON.stringify(S.avisos) !== before.av){ msg = "Avisos atualizados"; avIdx = 0; }
   else if (JSON.stringify(S.missionarios) !== before.ms){ msg = "Missionários atualizados"; }
   else if (JSON.stringify(S.aniversariantes) + S.anivPeriodo !== before.an){ msg = "Aniversariantes atualizados"; }
@@ -1644,6 +1761,41 @@ function addQuickAviso(){
 $("#citySearch").onclick = searchCity;
 $("#churchSave").onclick = saveChurch;
 $("#avAdd").onclick = addQuickAviso;
+if (IS_PC){
+  $("#pcAuto").onclick = function(){ window.PainelAndroid.setAutoStart(!window.PainelAndroid.autoStart()); renderPanes(); $("#pcAuto").focus(); };
+  $("#pcDisplay").onclick = function(){ window.PainelAndroid.nextDisplay(); };
+  $("#pcQuit").onclick = function(){ window.PainelAndroid.quit(); };
+}
+/* Navegador: abre o editor, tela cheia, mantém a tela acesa e recebe o que o editor salvar */
+(function(){
+  if (!IS_WEB) return;
+  $("#openEditor").onclick = function(){ window.open("phone.html", "mychurch-editor"); };
+  function full(){ var d = document.documentElement; if (!document.fullscreenElement){ if (d.requestFullscreen) d.requestFullscreen().catch(function(){}); } else if (document.exitFullscreen) document.exitFullscreen(); }
+  $("#fsBtn").onclick = full;
+  document.addEventListener("keydown", function(e){ if ((e.key === "f" || e.key === "F") && !isOpen() && !(e.target && e.target.tagName === "INPUT")) full(); });
+  var lock = null;
+  function awake(){ try { if (navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").then(function(l){ lock = l; }).catch(function(){}); } catch(e){} }
+  awake(); document.addEventListener("visibilitychange", awake); document.addEventListener("click", function(){ if (!lock) awake(); });
+  window.MCLocal.listen(function(t){
+    window.MCLocal.refresh().then(function(){
+      if (t === "settings") window.painelRemote(localStorage.getItem("igreja.settings") || "{}");
+      else if (t === "fotos") window.painelPhotosChanged();
+    });
+  });
+})();
+/* Mouse no computador e no navegador: mostra o botão de configurações; esconde o cursor parado */
+(function(){
+  if (!IS_PC && !IS_WEB) return;
+  var t = null, root = document.documentElement;
+  root.classList.add("nomouse");
+  document.addEventListener("mousemove", function(){
+    root.classList.remove("nomouse"); root.classList.add("mouse");
+    clearTimeout(t); t = setTimeout(function(){ if (!isOpen()){ root.classList.remove("mouse"); root.classList.add("nomouse"); } }, 3000);
+  });
+  $("#gear").onclick = function(){ openSettings(); };
+  bindAll(".js-ok", function(el){ el.textContent = "Enter"; });
+  if (IS_PC) pcText(document.body);
+})();
 $("#anMes").onclick = function(){ S.anivPeriodo = "mes"; saveSettings(); renderPanes(); mpRestart(); $("#anMes").focus(); };
 $("#anSem").onclick = function(){ S.anivPeriodo = "semana"; saveSettings(); renderPanes(); mpRestart(); $("#anSem").focus(); };
 $("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderPanes(); applyNight(); $("#nightOn").focus(); };
@@ -1725,6 +1877,7 @@ function renderUpdPane(){
   $("#updCheck").classList.toggle("hidden", !!UPD);
   $("#updGo").classList.toggle("hidden", !UPD);
   if (UPD) setUpdStatus("Nova versão disponível: " + UPD.name + ".");
+  else if (IS_WEB) setUpdStatus("No navegador você sempre usa a versão mais nova do site: é só recarregar a página.");
   else if (!IS_APP) setUpdStatus("As atualizações automáticas funcionam no app da TV.");
 }
 function checkUpdate(manual){
@@ -1733,7 +1886,8 @@ function checkUpdate(manual){
   if (manual) setUpdStatus("Procurando…");
   return fetchJSON("https://api.github.com/repos/" + repo + "/releases/latest").then(function(r){
     var m = String(r.tag_name || "").match(/(\d+)\s*$/), n = m ? +m[1] : 0, cur = +window.PainelAndroid.versionCode() || 0;
-    var asset = (r.assets || []).filter(function(a){ return /\.apk$/i.test(a.name); })[0];
+    var want = window.PainelAndroid.updateAsset ? new RegExp(window.PainelAndroid.updateAsset(), "i") : /\.apk$/i;
+    var asset = (r.assets || []).filter(function(a){ return want.test(a.name); })[0];
     UPD = n > cur && asset ? { n: n, name: String(r.tag_name).replace(/^v/i, ""), url: asset.browser_download_url } : null;
     renderUpdPane();
     if (!UPD && manual) setUpdStatus("Você já está na versão mais nova.");
@@ -1767,7 +1921,7 @@ function startUpdate(){
 window.painelUpdateProgress = function(p){ $("#updBar").style.width = p + "%"; $("#updMsg").textContent = "Baixando a atualização… " + p + "%"; };
 window.painelUpdateReady = function(){
   updBusy = false; $("#updBar").style.width = "100%"; $("#updNow").disabled = false;
-  $("#updMsg").textContent = "Na tela que abriu, escolha Instalar. Depois toque em Abrir.";
+  $("#updMsg").textContent = IS_PC ? "Instalando… o MyChurch vai fechar e abrir de novo sozinho." : "Na tela que abriu, escolha Instalar. Depois toque em Abrir.";
 };
 window.painelUpdatePermission = function(){
   updBusy = false; updPending = true; $("#updNow").disabled = false;
@@ -1796,9 +1950,10 @@ loadWeather(); setInterval(loadWeather, 15 * 60e3);
 restartAvTimer();
 msTimer = setInterval(function(){ stepMiss(1); }, 15e3);
 loadPhotos(); setInterval(loadPhotos, 10 * 60e3); setInterval(nextPhoto, 20e3);
-window.addEventListener("resize", function(){ renderContent(); if (MP.on && MP.cam) mpApply(MP.cam); });
+window.addEventListener("resize", function(){ renderContent(); if (MP.on && MP.cam){ mpApply(MP.cam); if ($("#mpDetail").classList.contains("show")) mpDetailFor(MP.cam); } });
 
 if (IS_APP) saveSettings();
+if (IS_WEB) window.MCLocal.ready.then(function(){ renderContent(); mpRestart(); loadPhotos(); });
 setTimeout(function(){ checkUpdate(false); }, 12e3); setInterval(function(){ checkUpdate(false); }, 6 * 3600e3);
 if (!S.onboarded) openSettings(); else flashHint();
 })();

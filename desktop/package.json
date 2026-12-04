@@ -1,0 +1,36 @@
+{
+  "name": "mychurch",
+  "productName": "MyChurch",
+  "version": "1.0.0",
+  "description": "MyChurch: missionários, avisos e aniversariantes na tela da igreja",
+  "main": "main.js",
+  "author": "MyChurch",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "web": "node copiar-telas.js",
+    "start": "npm run web && electron .",
+    "dist": "npm run web && electron-builder --win --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "br.mychurch.desktop",
+    "productName": "MyChurch",
+    "artifactName": "MyChurch-Setup.${ext}",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "server.js", "web/**/*", "package.json"],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MyChurch",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}
