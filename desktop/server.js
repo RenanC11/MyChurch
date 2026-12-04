@@ -111,12 +111,15 @@ function createServer(backend){
   });
 }
 
-/** Tenta a porta 8765; se estiver ocupada, as próximas. */
-function listen(server, port, tries){
+/** Tenta a porta 8765; se estiver ocupada, as próximas.
+ *  host "127.0.0.1": só este computador (o painel). Não aciona o Firewall do Windows.
+ *  host "0.0.0.0": também os celulares no mesmo Wi-Fi (o Windows pede permissão uma vez). */
+function listen(server, port, tries, host){
   return new Promise((resolve, reject) => {
     function attempt(p, left){
+      server.removeAllListeners("error");
       server.once("error", err => { if (err.code === "EADDRINUSE" && left > 0) attempt(p + 1, left - 1); else reject(err); });
-      server.listen(p, "0.0.0.0", () => resolve(p));
+      server.listen(p, host || "127.0.0.1", () => resolve(p));
     }
     attempt(port, tries || 10);
   });

@@ -19,7 +19,7 @@ const WEB = path.join(__dirname, "web");
 
 if (!app.requestSingleInstanceLock()){ app.quit(); return; }
 
-let panel = null, show = null, port = 8765, updateFile = null, downloading = false, awake = null, quitting = false;
+let panel = null, show = null, server = null, port = 8765, updateFile = null, downloading = false, awake = null, quitting = false;
 const DATA = () => app.getPath("userData");
 const dir = name => { const d = path.join(DATA(), name); fs.mkdirSync(d, { recursive: true }); return d; };
 const PREFS = () => path.join(DATA(), "prefs.json");
@@ -53,7 +53,15 @@ function localIp(){
   cand.sort((a, b) => b.score - a.score);
   return cand.length ? cand[0].ip : null;
 }
-const phoneUrl = () => { const ip = localIp(); return ip ? "http://" + ip + ":" + port + "/?k=" + token() : null; };
+/* edição pelo celular: só liga quando a pessoa pede (evita o aviso do Firewall ao abrir o programa) */
+const phoneOn = () => pref("phoneOn") === true;
+const phoneUrl = () => { if (!phoneOn()) return null; const ip = localIp(); return ip ? "http://" + ip + ":" + port + "/?k=" + token() : null; };
+async function startServer(){
+  const host = phoneOn() ? "0.0.0.0" : "127.0.0.1";
+  if (server.listening) await new Promise(r => server.close(() => r()));
+  try { port = await listen(server, port || 8765, 10, host); }
+  catch (e) { if (host !== "127.0.0.1"){ pref("phoneOn", false); port = await listen(server, port || 8765, 10, "127.0.0.1").catch(() => 0); } else port = 0; }
+}
 
 /* ---------- monitores ---------- */
 function displaysInfo(){
@@ -74,7 +82,7 @@ function currentTarget(){
 }
 function state(){
   const auto = pref("autoShow"), many = screen.getAllDisplays().length > 1;
-  return { displays: displaysInfo(), target: currentTarget(), saved: pref("target") || null, autoShow: auto === true || (auto !== false && many), autoStart: autoStart(), phone: phoneUrl(), version: app.getVersion() };
+  return { displays: displaysInfo(), target: currentTarget(), saved: pref("target") || null, autoShow: auto === true || (auto !== false && many), autoStart: autoStart(), phone: phoneUrl(), phoneOn: phoneOn(), version: app.getVersion() };
 }
 function sendState(){ if (panel && !panel.isDestroyed()) panel.webContents.send("mc:state", state()); }
 function findDisplay(id){ return screen.getAllDisplays().find(d => String(d.id) === String(id)); }
@@ -170,7 +178,9 @@ function focusPanel(){
   if (panel.isMinimized()) panel.restore();
   panel.show(); panel.focus();
 }
-function autoStart(){ try { return app.getLoginItemSettings().openAtLogin; } catch (e) { return false; } }
+/* "Abrir junto com o Windows": registrado com o nome MyChurch (o desinstalador apaga esse registro) */
+const LOGIN = { name: "MyChurch" };
+function autoStart(){ try { return app.getLoginItemSettings(LOGIN).openAtLogin; } catch (e) { return false; } }
 
 /* ---------- identificar monitores: mostra um número grande em cada um ---------- */
 function identify(){
@@ -202,7 +212,7 @@ const bridge = {
   retryInstall(){ if (updateFile && fs.existsSync(updateFile)){ runInstaller(); return true; } return false; },
   isDesktop(){ return true; },
   autoStart(){ return autoStart(); },
-  setAutoStart(on){ try { app.setLoginItemSettings({ openAtLogin: !!on }); } catch (e) {} sendState(); return autoStart(); },
+  setAutoStart(on){ try { app.setLoginItemSettings(Object.assign({ openAtLogin: !!on }, LOGIN)); } catch (e) {} sendState(); return autoStart(); },
   displays(){ return screen.getAllDisplays().length; },
   nextDisplay(){ return nextDisplay(); },
   openPanel(){ focusPanel(); return true; },
@@ -224,6 +234,11 @@ const control = {
   setAutoShow: on => { pref("autoShow", !!on); sendState(); return true; },
   setAutoStart: on => { bridge.setAutoStart(on); return true; },
   editorUrl: () => "http://127.0.0.1:" + port + "/?k=" + token() + "&embed=1",
+  setPhone: async on => {
+    pref("phoneOn", !!on); const old = port; await startServer(); sendState();
+    if (port !== old && panel && !panel.isDestroyed()) panel.webContents.send("mc:editor", control.editorUrl());
+    return phoneOn();
+  },
   openSettingsOnShow: () => { if (show && show.isVisible()){ show.focus(); js("window.painelMenu && window.painelMenu()"); } return true; },
   quit: () => { setTimeout(() => app.quit(), 100); return true; }
 };
@@ -272,7 +287,7 @@ app.on("before-quit", () => { quitting = true; });
 app.whenReady().then(async () => {
   Menu.setApplicationMenu(null);
   awake = powerSaveBlocker.start("prevent-display-sleep");
-  const server = createServer({
+  server = createServer({
     asset: n => fs.readFileSync(path.join(WEB, n)),
     token,
     getSettings: () => pref("settings") || "{}",
@@ -281,7 +296,7 @@ app.whenReady().then(async () => {
     mediaDir: () => dir("midia"),
     onPhotosChanged: () => js("window.painelPhotosChanged && window.painelPhotosChanged()")
   });
-  try { port = await listen(server, 8765, 10); } catch (e) { port = 0; }
+  await startServer();
   createPanel();
   createShow();
   /* com dois monitores (ou se a pessoa pediu), já começa exibindo */

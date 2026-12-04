@@ -1,4 +1,4 @@
-MyChurch 1.0.5 - pacote completo
+MyChurch 1.0.6 - pacote completo
 ================================
 
 Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
@@ -7,19 +7,22 @@ Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
   desktop/    programa do Windows (painel de controle + exibição)
   .github/    instruções para o GitHub gerar o APK e o instalador
   settings.gradle, build.gradle, gradle.properties   configuração do app da TV
-  VERSAO      número desta versão (1.0.5). É ele que vira o número do APK,
+  VERSAO      número desta versão (1.0.6). É ele que vira o número do APK,
               do instalador e da versão no GitHub.
 
-O que mudou na versão 1.0.5
+O que mudou na versão 1.0.6
 ---------------------------
-No programa do computador e no app da TV (APK):
-- Aba Igreja: novo campo "Onde fica a igreja no mapa" (cidade, estado, país
-  ou marcar no mapa). No layout Mapa, o ponto da igreja e a linha até cada
-  missionário saem desse lugar. Sem ele, continua usando a cidade do tempo.
-- Corrigido: o link "Não achou? Marcar no mapa" (embaixo da busca do lugar
-  do missionário) não abria o mapa.
-- O número da versão agora vem do arquivo VERSAO (antes era a contagem de
-  execuções do GitHub). A TV e o computador reconhecem a 1.0.5 como nova.
+Só no programa do computador (Windows):
+- O aviso "O Firewall do Windows bloqueou alguns recursos" não aparece mais
+  ao abrir. A edição pelo painel funciona sem usar a rede. A edição pelo
+  celular só liga quando você clica em "Ativar edição pelo celular" no painel
+  (aí o Windows pergunta uma vez: marque Redes privadas e clique em Permitir).
+- Corrigido o erro ao desinstalar: o instalador e o desinstalador agora fecham
+  o MyChurch à força antes de mexer nos arquivos (a atualização automática
+  também fica mais confiável).
+- Ao desinstalar, a opção "Abrir junto com o Windows" é removida também.
+
+No app da TV (APK): nada muda nesta versão (só o número).
 
 Como atualizar
 --------------
@@ -28,7 +31,7 @@ Como atualizar
 3. Abra a pasta "MyChurch", selecione tudo o que está dentro dela (Ctrl+A)
    e arraste para a página do GitHub.
 4. Espere a lista de arquivos carregar e clique em  Commit changes.
-5. Pronto. Em uns 8 minutos o GitHub publica a versão 1.0.5 com:
+5. Pronto. Em uns 8 minutos o GitHub publica a versão 1.0.6 com:
      mychurch.apk         -> TV
      MyChurch-Setup.exe   -> computador
    A TV e o computador avisam sozinhos e se atualizam.

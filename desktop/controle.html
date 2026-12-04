@@ -83,7 +83,15 @@ kbd{border:1px solid #475466;border-radius:.3rem;padding:0 .35rem;font-family:in
     </div>
     <div class="card" id="phoneCard">
       <h2>Editar pelo celular</h2>
-      <div class="qrw"><div class="qr" id="qr"></div><div class="note">Aponte a câmera do celular. Ele precisa estar no mesmo Wi-Fi deste computador.<div class="mono" id="phoneUrl"></div></div></div>
+      <div id="phoneOff">
+        <div class="note">Desligado. Ligue para alguém editar pelo celular, no mesmo Wi-Fi deste computador.</div>
+        <div class="note" style="margin-top:.5rem">O Windows vai perguntar se o MyChurch pode usar a rede: marque <b>Redes privadas</b> e clique em <b>Permitir</b>.</div>
+        <div class="acts"><button class="primary" id="btnPhoneOn">Ativar edição pelo celular</button></div>
+      </div>
+      <div id="phoneOnBox" hidden>
+        <div class="qrw"><div class="qr" id="qr"></div><div class="note">Aponte a câmera do celular. Ele precisa estar no mesmo Wi-Fi deste computador.<div class="mono" id="phoneUrl"></div></div></div>
+        <div class="acts"><button id="btnPhoneOff">Desligar</button></div>
+      </div>
     </div>
     <div class="foot"><span id="ver"></span><button class="danger" id="btnQuit">Fechar o MyChurch</button></div>
   </aside>
@@ -131,7 +139,8 @@ function render(s){
   $("#tgAuto").classList.toggle("on", !!s.autoShow);
   $("#tgWin").classList.toggle("on", !!s.autoStart);
   /* celular */
-  $("#phoneCard").hidden = !s.phone;
+  $("#phoneOff").hidden = !!s.phoneOn; $("#phoneOnBox").hidden = !s.phoneOn;
+  if (s.phoneOn && !s.phone){ $("#phoneUrl").textContent = "Sem rede: conecte este computador ao Wi-Fi."; $("#qr").innerHTML = ""; lastPhone = ""; }
   if (s.phone && s.phone !== lastPhone){
     lastPhone = s.phone; $("#phoneUrl").textContent = s.phone;
     try { var q = qrcode(0, "M"); q.addData(s.phone); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){}
@@ -140,6 +149,9 @@ function render(s){
 }
 
 $("#btnMain").onclick = function(){ if (S && S.target) PC.stop(); else PC.showOn(S && S.saved && (S.saved === "janela" || S.displays.some(function(d){ return d.id === S.saved; })) ? S.saved : (S.displays.filter(function(d){ return !d.hasPanel; })[0] || S.displays[0]).id); };
+$("#btnPhoneOn").onclick = function(){ PC.setPhone(true); };
+$("#btnPhoneOff").onclick = function(){ PC.setPhone(false); };
+PC.onEditor(function(u){ $("#editor").src = u; });
 $("#btnIdentify").onclick = function(){ PC.identify(); };
 $("#btnSettingsShow").onclick = function(){ PC.openSettingsOnShow(); };
 $("#tgAuto").onclick = function(){ PC.setAutoShow(!S.autoShow); };
