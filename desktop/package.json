@@ -8,9 +8,9 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "web": "node copiar-telas.js",
-    "start": "npm run web && electron .",
-    "dist": "npm run web && electron-builder --win --publish never"
+    "telas": "node copiar-telas.js",
+    "start": "npm run telas && electron .",
+    "dist": "npm run telas && electron-builder --win --publish never"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -30,7 +30,7 @@
       "preload-controle.js",
       "controle.html",
       "server.js",
-      "web/**/*",
+      "telas/**/*",
       "package.json"
     ],
     "win": {

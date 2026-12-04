@@ -224,7 +224,7 @@ body.lay-mapa #vMapa{display:block}
 .mk.on .pin{transform:scale(1)}
 .mk.on .dot{transform:scale(1.25)}
 .mk.dim{opacity:.45}
-.mp-top{position:absolute;left:4rem;right:4rem;top:3rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;z-index:2}
+.mp-top{position:absolute;left:4rem;right:4rem;top:3rem;display:flex;justify-content:space-between;align-items:flex-start;gap:2rem;z-index:4}
 .mp-church{font-size:1.05rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--accent)}
 .mp-left{display:flex;flex-direction:column;gap:.5rem}
 .mp-clock{display:flex;align-items:baseline;gap:1.1rem;white-space:nowrap}
@@ -247,7 +247,7 @@ body.lay-mapa #vMapa{display:block}
 .mc-place{display:flex;align-items:center;gap:.6rem;font-size:2rem;color:var(--soft);margin-top:1rem}
 .mc-place .ico{color:var(--accent)}
 .mc-org{font-size:1.35rem;color:var(--muted);margin-top:.7rem}
-.mp-aviso{position:absolute;inset:0;z-index:3;background:rgba(6,9,13,.9);display:flex;align-items:center;justify-content:center;padding:6rem 7rem;opacity:0;transition:opacity .8s;pointer-events:none}
+.mp-aviso{position:absolute;inset:0;z-index:3;background:rgba(6,9,13,.9);display:flex;align-items:center;justify-content:center;padding:12rem 7rem 4.5rem;opacity:0;transition:opacity .8s;pointer-events:none}
 body.light .mp-aviso{background:rgba(236,239,243,.94)}
 .mp-aviso.show{opacity:1}
 .mp-aviso .av-slide{max-width:92rem;width:100%;height:100%;align-items:center}
@@ -294,8 +294,6 @@ html.mouseui.mouse .gear{display:inline-flex}
 /* no programa do computador a apresentação fica limpa: quem controla é o painel */
 html.pc .gear, html.pc.mouseui.mouse .gear, html.pc .k-hint, html.pc #clock .hint{display:none !important}
 html.mouseui.nomouse, html.mouseui.nomouse *{cursor:none !important}
-.gear.fs{right:auto;left:1.6rem}
-html.pc .gear.fs{display:none !important}
 .k-hint{position:fixed;left:50%;transform:translateX(-50%);top:1.2rem;font-size:.85rem;color:#fff;background:rgba(0,0,0,.45);padding:.45rem .8rem;border-radius:.7rem;z-index:5;transition:opacity 1s}
 .k-hint kbd{color:#fff;border-color:rgba(255,255,255,.4)}
 .k-hint.off{opacity:0}
@@ -347,9 +345,6 @@ button.primary{background:var(--text);color:var(--bg);font-weight:600;border-col
 .chips{display:flex;flex-wrap:wrap;gap:.6rem}
 .note{color:var(--muted);font-size:.95rem;line-height:1.45}
 .pc-only{display:none}
-.web-only{display:none}
-html.web .web-only{display:block}
-html.web .app-only{display:none}
 html.pc .pc-only{display:block}
 
 .layouts{display:grid;grid-template-columns:repeat(2,1fr);gap:1.2rem}
@@ -505,7 +500,6 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
 <div class="cd" id="cd"><div class="cd-bg"></div><div class="cd-box" id="cdBox"><div class="cd-title" id="cdTitle"></div><div class="cd-num num" id="cdNum">0:00</div><div class="cd-church js-church"></div></div><div class="cd-mini-label" id="cdMini"></div></div>
 <div id="nightVeil"></div>
 <div class="k-hint" id="kHint"><kbd>OK</kbd> configurações</div>
-<button class="gear fs" id="fsBtn" title="Tela cheia"><svg viewBox="0 0 24 24" class="ico"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
 <button class="gear" id="gear" title="Configurações"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
 <div class="toast" id="toast"></div>
 
@@ -531,13 +525,6 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
       <div class="panes" id="panes">
 
         <section class="pane" data-pane="celular">
-          <div class="web-only">
-            <h3>Editar conteúdo</h3>
-            <div class="desc">O editor abre em outra aba deste navegador. Lá você cadastra avisos, missionários (com foto e lugar no mapa), aniversariantes e fotos. O que você salvar aparece aqui na hora.</div>
-            <div class="chips"><button data-f class="on" id="openEditor">Abrir o editor</button></div>
-            <div class="note" style="margin-top:1rem">Os dados ficam guardados neste navegador, neste aparelho. Para mostrar em outro computador ou TV, cadastre lá também, ou use o app da TV ou o programa do Windows, que são configurados pelo celular.</div>
-          </div>
-          <div class="app-only">
           <h3>Configure pelo celular</h3>
           <div class="desc">É o jeito mais fácil: cadastre avisos e missionários pelo celular e eles aparecem aqui na hora.</div>
           <div class="phone" id="phoneBox">
@@ -547,7 +534,6 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
               <div class="note">O celular precisa estar no mesmo Wi-Fi da TV. Por lá você cadastra avisos (com data, hora, local e cartaz), missionários (com foto e motivos de oração), envia fotos e muda o visual.</div>
               <div class="mono" id="phoneUrl"></div>
             </div>
-          </div>
           </div>
         </section>
 
@@ -703,10 +689,8 @@ function cacheSet(k, d){ store.set("igreja.cache." + k, d); }
 function cacheGet(k){ return store.get("igreja.cache." + k, null); }
 var IS_APP = !!(window.PainelAndroid);
 var IS_PC = IS_APP && !!(window.PainelAndroid.isDesktop && window.PainelAndroid.isDesktop());
-var IS_WEB = !IS_APP && !!(window.MCLocal && window.MCLocal.on);   /* site no navegador */
-var OKK = IS_PC || IS_WEB ? "Enter" : "OK";
-if (IS_PC || IS_WEB) document.documentElement.classList.add("mouseui");
-if (IS_WEB) document.documentElement.classList.add("web");   /* tecla de abrir as configurações: controle da TV ou teclado */
+var OKK = IS_PC ? "Enter" : "OK";
+if (IS_PC) document.documentElement.classList.add("mouseui");   /* tecla de abrir as configurações: controle da TV ou teclado */
 if (IS_PC) document.documentElement.classList.add("pc");
 /* No computador, os textos que falam da TV passam a falar do computador */
 var PC_TXT = [[/Sem zoom \(TV mais lenta\)/g, "Sem zoom (computador mais lento)"], [/se a TV ficar lenta/g, "se o computador ficar lento"], [/Esta TV ficou lenta/g, "Este computador ficou lento"],
@@ -758,7 +742,6 @@ function mediaUrl(name){
   if (!name) return "";
   if (/^(https?:|file:|content:|data:)/.test(name)) return name;
   try { if (IS_APP && window.PainelAndroid.mediaBase) return window.PainelAndroid.mediaBase() + encodeURIComponent(name); } catch(e){}
-  if (IS_WEB){ var u = window.MCLocal.mediaUrl(name); if (u) return u; }
   return "midia/" + encodeURIComponent(name);
 }
 
@@ -936,7 +919,6 @@ function emptyHow(what){
   if (IS_PC) return "Cadastre pelo <b>painel de controle</b> do MyChurch, na aba <b>" + what + "</b>.";
   var pi = phoneInfo();
   if (pi) return '<div class="ph-qr"><div class="qr">' + qrSvg(pi.url) + '</div><div>Leia o código com o celular e toque em <b>' + what + '</b>.</div></div>';
-  if (IS_WEB) return "Mova o mouse, clique em <b>Configurações</b> e depois em <b>Abrir o editor</b>.";
   return IS_PC ? "Clique em <b>Configurações</b> (mova o mouse) ou aperte <b>Enter</b> para cadastrar." : "Aperte <b>OK</b> no controle para cadastrar.";
 }
 function renderAvisos(){
@@ -1471,7 +1453,6 @@ function photoHelp(){
 function loadPhotos(){
   var local = [];
   try { if (IS_APP && window.PainelAndroid.listPhotos) local = JSON.parse(window.PainelAndroid.listPhotos()) || []; } catch(e){}
-  if (IS_WEB) local = local.concat(window.MCLocal.photoUrls());
   if (window.PAINEL_FOTOS && window.PAINEL_FOTOS.length){
     local = local.concat(window.PAINEL_FOTOS.map(function(n){ return /^(https?:|file:|content:|data:)/.test(n) ? n : "fotos/" + n; }));
   }
@@ -1639,7 +1620,7 @@ function renderAgendaMini(){
   setAll(".js-agmini", '<div class="mini">' + dbox(e.d) + '<div class="mx"><small>Próximo evento</small><b>' + esc(e.title) + '</b><small><em>' + esc(dayLabel(e.d) + (e.h ? " · " + hora(e.h) : "")) + '</em>' + (e.sub ? " · " + esc(e.sub) : "") + '</small></div></div>');
 }
 var hintTimer = null;
-function flashHint(){ var h = $("#kHint"); h.innerHTML = (IS_WEB ? "<kbd>F</kbd> tela cheia · " : "") + (S.layout === "mapa" ? "<kbd>" + OKK + "</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>" + OKK + "</kbd> configurações") + (IS_PC ? " · <kbd>F10</kbd> painel · <kbd>F11</kbd> tela cheia" + (window.PainelAndroid.displays() > 1 ? " · <kbd>F9</kbd> outro monitor" : "") : ""); if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
+function flashHint(){ var h = $("#kHint"); h.innerHTML = (S.layout === "mapa" ? "<kbd>" + OKK + "</kbd> configurações · <kbd>◀ ▶</kbd> anterior / próximo" : "<kbd>" + OKK + "</kbd> configurações") + (IS_PC ? " · <kbd>F10</kbd> painel · <kbd>F11</kbd> tela cheia" + (window.PainelAndroid.displays() > 1 ? " · <kbd>F9</kbd> outro monitor" : "") : ""); if (S.layout === "blocos" && shown("clock")){ h.classList.add("off"); return; } h.classList.remove("off"); clearTimeout(hintTimer); hintTimer = setTimeout(function(){ h.classList.add("off"); }, 9000); }
 
 /* ---------- Configurações (menu lateral) e primeira abertura (assistente) ---------- */
 var settingsEl = $("#settings");
@@ -1657,7 +1638,7 @@ function phoneInfo(){
 function qrSvg(text){
   try { var q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){ return ""; }
 }
-function tabsAvailable(){ return TABS.filter(function(t){ return t[0] !== "celular" || PHONE || IS_WEB; }).map(function(t){ return t[0] === "celular" && IS_WEB ? ["celular", "Editar conteúdo"] : t; }); }
+function tabsAvailable(){ return TABS.filter(function(t){ return t[0] !== "celular" || PHONE; }); }
 
 function showPane(id){
   curTab = id;
@@ -1677,15 +1658,15 @@ function renderChrome(){
   if (wizard){
     var id = WIZ[wizStep];
     $("#setTitle").textContent = wizStep === 0 ? "Bem-vindo ao MyChurch" : ({ igreja: "Igreja e cidade", layout: "Escolha o layout", mostrar: "O que aparece na tela", cores: "Cores e fundo" }[id] || "Configurar");
-    $("#setLead").textContent = id === "celular" ? (IS_WEB ? "Cadastre o conteúdo no editor ou siga os passos aqui." : "Configure pelo celular ou siga os passos aqui com o controle.") : "Passo " + (wizStep + 1) + " de " + WIZ.length + ". Dá para mudar tudo depois apertando OK.";
-    var names = { celular: IS_WEB ? "Editor" : "Celular", igreja: "Igreja", layout: "Layout", mostrar: "Conteúdo", cores: "Cores" };
+    $("#setLead").textContent = id === "celular" ? "Configure pelo celular ou siga os passos aqui com o controle." : "Passo " + (wizStep + 1) + " de " + WIZ.length + ". Dá para mudar tudo depois apertando OK.";
+    var names = { celular: "Celular", igreja: "Igreja", layout: "Layout", mostrar: "Conteúdo", cores: "Cores" };
     $("#steps").innerHTML = WIZ.map(function(s, i){
       return (i ? "<b></b>" : "") + '<span class="' + (i === wizStep ? "on" : i < wizStep ? "done" : "") + '"><i>' + (i < wizStep ? "✓" : i + 1) + "</i>" + names[s] + "</span>";
     }).join("");
     $("#prevBtn").classList.toggle("hidden", wizStep === 0);
     $("#prevBtn").textContent = "Voltar";
-    $("#nextBtn").textContent = wizStep === WIZ.length - 1 ? "Começar" : (id === "celular" ? (IS_WEB ? "Próximo" : "Configurar pela TV") : "Próximo");
-    $("#footHint").innerHTML = id === "celular" ? (IS_WEB ? "Dá para abrir o editor depois, em Configurações." : "Ou leia o código com o celular: a TV atualiza sozinha.") : "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>" + OKK + "</kbd> escolher · <kbd>" + (IS_PC ? "Esc" : "Voltar") + "</kbd> passo anterior";
+    $("#nextBtn").textContent = wizStep === WIZ.length - 1 ? "Começar" : (id === "celular" ? "Configurar pela TV" : "Próximo");
+    $("#footHint").innerHTML = id === "celular" ? "Ou leia o código com o celular: a TV atualiza sozinha." : "<kbd>◀ ▶ ▲ ▼</kbd> navegar · <kbd>" + OKK + "</kbd> escolher · <kbd>" + (IS_PC ? "Esc" : "Voltar") + "</kbd> passo anterior";
     showPane(id);
   } else {
     $("#setTitle").textContent = "Configurações";
@@ -1847,8 +1828,8 @@ function focusFirstInPane(){ var f = paneEls(); (f[0] || $("#nextBtn")).focus();
 function openSettings(tab){
   PHONE = phoneInfo();
   wizard = !S.onboarded;
-  if (wizard){ WIZ = (PHONE || IS_WEB ? ["celular"] : []).concat(["igreja", "layout", "mostrar", "cores"]); wizStep = 0; }
-  else curTab = tab || (PHONE || IS_WEB ? "celular" : "igreja");
+  if (wizard){ WIZ = (PHONE ? ["celular"] : []).concat(["igreja", "layout", "mostrar", "cores"]); wizStep = 0; }
+  else curTab = tab || (PHONE ? "celular" : "igreja");
   renderSettings();
   settingsEl.classList.remove("hidden");
   if (wizard) focusFirstInPane();
@@ -1892,7 +1873,7 @@ window.painelRemote = function(json){
   S.onboarded = true; saveSettings();
   if (JSON.stringify(S.city) !== before.city) loadWeather();
   if (S.tempo !== before.tempo) restartAvTimer();
-  var msg = IS_WEB ? "Configurações atualizadas" : "Configurações atualizadas pelo celular";
+  var msg = "Configurações atualizadas pelo celular";
   if (JSON.stringify(S.avisos) !== before.av){ msg = "Avisos atualizados"; avIdx = 0; }
   else if (JSON.stringify(S.missionarios) !== before.ms){ msg = "Missionários atualizados"; }
   else if (JSON.stringify(S.aniversariantes) + S.anivPeriodo !== before.an){ msg = "Aniversariantes atualizados"; }
@@ -1956,26 +1937,9 @@ if (IS_PC){
   $("#pcPanel").onclick = function(){ closeSettings(); if (window.PainelAndroid.openPanel) window.PainelAndroid.openPanel(); };
   $("#pcQuit").onclick = function(){ window.PainelAndroid.quit(); };
 }
-/* Navegador: abre o editor, tela cheia, mantém a tela acesa e recebe o que o editor salvar */
+/* Mouse no computador: esconde o cursor parado */
 (function(){
-  if (!IS_WEB) return;
-  $("#openEditor").onclick = function(){ window.open("phone.html", "mychurch-editor"); };
-  function full(){ var d = document.documentElement; if (!document.fullscreenElement){ if (d.requestFullscreen) d.requestFullscreen().catch(function(){}); } else if (document.exitFullscreen) document.exitFullscreen(); }
-  $("#fsBtn").onclick = full;
-  document.addEventListener("keydown", function(e){ if ((e.key === "f" || e.key === "F") && !isOpen() && !(e.target && e.target.tagName === "INPUT")) full(); });
-  var lock = null;
-  function awake(){ try { if (navigator.wakeLock && document.visibilityState === "visible") navigator.wakeLock.request("screen").then(function(l){ lock = l; }).catch(function(){}); } catch(e){} }
-  awake(); document.addEventListener("visibilitychange", awake); document.addEventListener("click", function(){ if (!lock) awake(); });
-  window.MCLocal.listen(function(t){
-    window.MCLocal.refresh().then(function(){
-      if (t === "settings") window.painelRemote(localStorage.getItem("igreja.settings") || "{}");
-      else if (t === "fotos") window.painelPhotosChanged();
-    });
-  });
-})();
-/* Mouse no computador e no navegador: mostra o botão de configurações; esconde o cursor parado */
-(function(){
-  if (!IS_PC && !IS_WEB) return;
+  if (!IS_PC) return;
   var t = null, root = document.documentElement;
   root.classList.add("nomouse");
   document.addEventListener("mousemove", function(){
@@ -2075,7 +2039,6 @@ function renderUpdPane(){
   $("#updCheck").classList.toggle("hidden", !!UPD);
   $("#updGo").classList.toggle("hidden", !UPD);
   if (UPD) setUpdStatus("Nova versão disponível: " + UPD.name + ".");
-  else if (IS_WEB) setUpdStatus("No navegador você sempre usa a versão mais nova do site: é só recarregar a página.");
   else if (!IS_APP) setUpdStatus("As atualizações automáticas funcionam no app da TV.");
 }
 function checkUpdate(manual){
@@ -2154,7 +2117,6 @@ window.addEventListener("resize", function(){ renderContent(); if (MP.on && MP.c
 
 if (IS_APP) saveSettings();
 cdSync();
-if (IS_WEB) window.MCLocal.ready.then(function(){ renderContent(); mpRestart(); loadPhotos(); });
 setTimeout(function(){ checkUpdate(false); }, 12e3); setInterval(function(){ checkUpdate(false); }, 6 * 3600e3);
 /* no computador quem configura é o painel de controle: a exibição não abre o assistente */
 if (IS_PC && !S.onboarded){ S.onboarded = true; saveSettings(); }

@@ -1,7 +1,7 @@
 // MyChurch para computador.
 // Duas janelas:
 //  - Painel de controle: escolhe o monitor da exibição e traz o editor (o mesmo do celular).
-//  - Exibição: as mesmas telas do app da TV (pasta web, copiada de app/src/main/assets), em tela cheia
+//  - Exibição: as mesmas telas do app da TV (pasta telas, copiada de app/src/main/assets), em tela cheia
 //    no monitor escolhido. Recebe a mesma "ponte" (window.PainelAndroid) que o app Android oferece.
 "use strict";
 const { app, BrowserWindow, ipcMain, screen, powerSaveBlocker, powerMonitor, Menu, net, shell } = require("electron");
@@ -15,7 +15,7 @@ const { createServer, listen, isImage } = require("./server");
 
 const PKG = require("./package.json");
 const REPO = PKG.mychurchRepo || "RenanC11/MyChurch";
-const WEB = path.join(__dirname, "web");
+const WEB = path.join(__dirname, "telas");
 
 if (!app.requestSingleInstanceLock()){ app.quit(); return; }
 

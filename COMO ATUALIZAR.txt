@@ -1,4 +1,4 @@
-MyChurch 1.0.7 - pacote completo
+MyChurch 1.0.8 - pacote completo
 ================================
 
 Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
@@ -7,17 +7,15 @@ Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
   desktop/    programa do Windows (painel de controle + exibição)
   .github/    instruções para o GitHub gerar o APK e o instalador
   settings.gradle, build.gradle, gradle.properties   configuração do app da TV
-  VERSAO      número desta versão (1.0.7). É ele que vira o número do APK,
+  VERSAO      número desta versão (1.0.8). É ele que vira o número do APK,
               do instalador e da versão no GitHub.
 
-O que mudou na versão 1.0.7
+O que mudou na versão 1.0.8
 ---------------------------
 No programa do computador e no app da TV (APK):
-- Layout Mapa: o horário voltou para a ESQUERDA, com o dia da semana na mesma
-  linha (ex.: 19:13  Sexta-feira, 4 de dezembro) e o nome da igreja em cima.
-- O cartão do missionário desceu um pouco para não encostar no horário.
-- Contagem regressiva pequena (no lugar do horário): a data se afasta para o
-  lado e não fica mais por baixo dos números.
+- Contagem regressiva no layout Mapa: ela não fica mais por cima dos avisos
+  e dos aniversariantes. Esses slides agora deixam uma faixa no topo para o
+  horário (ou a contagem) e começam logo abaixo dela.
 
 Como atualizar
 --------------
@@ -26,7 +24,7 @@ Como atualizar
 3. Abra a pasta "MyChurch", selecione tudo o que está dentro dela (Ctrl+A)
    e arraste para a página do GitHub.
 4. Espere a lista de arquivos carregar e clique em  Commit changes.
-5. Pronto. Em uns 8 minutos o GitHub publica a versão 1.0.7 com:
+5. Pronto. Em uns 8 minutos o GitHub publica a versão 1.0.8 com:
      mychurch.apk         -> TV
      MyChurch-Setup.exe   -> computador
    A TV e o computador avisam sozinhos e se atualizam.
