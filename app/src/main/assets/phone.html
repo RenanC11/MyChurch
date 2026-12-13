@@ -255,8 +255,8 @@ body.embed .status{margin-top:0}
     </section>
     <section class="card">
       <h2>Mostrar na TV</h2>
-      <div class="seg" id="anPer" style="margin-top:.6rem"><button data-v="mes">Do mês</button><button data-v="semana">Da semana</button></div>
-      <div class="note">O slide mostra quem faz aniversário no mês (ou na semana) atual. Quem faz aniversário hoje aparece em destaque.</div>
+      <div class="seg" id="anPer" style="margin-top:.6rem"><button data-v="mes">Do mês</button><button data-v="semana">Da semana</button><button data-v="semanaPassada">Semana passada</button></div>
+      <div class="note">O slide mostra quem faz aniversário no mês atual, nesta semana ou na semana passada (de domingo a sábado). Quem faz aniversário hoje aparece em destaque.</div>
     </section>
   </div>
 
@@ -428,7 +428,7 @@ function normalize(s){
   s.missionarios = Array.isArray(s.missionarios) ? s.missionarios : [];
   s.aniversariantes = Array.isArray(s.aniversariantes) ? s.aniversariantes : [];
   s.aniversariantes.forEach(function(p){ if (!p.id) p.id = newId(); });
-  if (s.anivPeriodo !== "semana") s.anivPeriodo = "mes";
+  if (s.anivPeriodo !== "semana" && s.anivPeriodo !== "semanaPassada") s.anivPeriodo = "mes";
   s.contagem = Object.assign({ modo: "duracao", minutos: 10, horario: "19:00", antes: 0, titulo: "O culto começa em", fechar: true, ativa: false }, s.contagem || {});
   s.show = Object.assign({}, SHOW_DEF, s.show || {});
   if (!LAYOUTS[s.layout]) s.layout = "mapa";
@@ -958,7 +958,7 @@ $("#anBulkSave").onclick = function(){
     $("#anBulk").value = bad.join("\n"); if (!bad.length) $("#anBulkBox").open = false;
   });
 };
-each("#anPer button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v"); mutate(function(s){ s.anivPeriodo = v; }, v === "semana" ? "Aniversariantes da semana" : "Aniversariantes do mês"); }; });
+each("#anPer button", function(b){ b.onclick = function(){ var v = b.getAttribute("data-v"); mutate(function(s){ s.anivPeriodo = v; }, v === "semana" ? "Aniversariantes da semana" : v === "semanaPassada" ? "Aniversariantes da semana passada" : "Aniversariantes do mês"); }; });
 
 /* ---------- contagem regressiva ---------- */
 $("#cdGo").onclick = function(){

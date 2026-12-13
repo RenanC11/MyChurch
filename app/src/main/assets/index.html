@@ -215,7 +215,6 @@ body.lay-mapa #vMapa{display:block}
 .mk .dot:after{content:"";position:absolute;inset:-.2rem;border-radius:50%;border:2px solid var(--accent);animation:ping 2.4s ease-out infinite}
 @keyframes ping{0%{transform:scale(.6);opacity:.9}100%{transform:scale(3.2);opacity:0}}
 .mk .lb{position:absolute;left:1.1rem;top:-.85rem;white-space:nowrap;font-size:1.05rem;font-weight:500;color:var(--text);text-shadow:0 1px 6px rgba(0,0,0,.8);opacity:0;transition:opacity .8s}
-#vMapa.ov .mk .lb{opacity:1}
 .mk.home .dot{background:var(--text);width:.9rem;height:.9rem;left:-.45rem;top:-.45rem}
 .mk.home .dot:after{display:none}
 .mk.home .lb{color:var(--soft);font-size:.95rem}
@@ -600,7 +599,7 @@ button.sw.on{background:var(--deep);color:var(--text);border-color:var(--accent)
         <section class="pane" data-pane="aniv">
           <h3>Aniversariantes</h3>
           <div class="desc">Cadastre pelo celular, um por um ou vários de uma vez (aba Aniversários). Aqui você escolhe o período e pode remover.</div>
-          <div class="group"><label>Mostrar na TV</label><div class="chips"><button data-f id="anMes">Aniversariantes do mês</button><button data-f id="anSem">Aniversariantes da semana</button></div></div>
+          <div class="group"><label>Mostrar na TV</label><div class="chips"><button data-f id="anMes">Aniversariantes do mês</button><button data-f id="anSem">Aniversariantes da semana</button><button data-f id="anSemP">Aniversariantes da semana passada</button></div></div>
           <div class="group"><label>Cadastrados</label><div class="list mine" id="tvAniv"></div></div>
         </section>
 
@@ -727,7 +726,7 @@ function cleanData(){
   if (!Array.isArray(S.missionarios)) S.missionarios = [];
   if (!Array.isArray(S.aniversariantes)) S.aniversariantes = [];
   S.aniversariantes = S.aniversariantes.filter(function(p){ return p && p.nome && /^\d{1,2}\/\d{1,2}$/.test(p.dia || ""); });
-  if (S.anivPeriodo !== "semana") S.anivPeriodo = "mes";
+  if (S.anivPeriodo !== "semana" && S.anivPeriodo !== "semanaPassada") S.anivPeriodo = "mes";
   S.avisos = S.avisos.filter(function(a){ return a && (a.titulo || a.img); });
   S.missionarios = S.missionarios.filter(function(m){ return m && m.nome; });
   if (!(+S.tempo >= 5)) S.tempo = 12;
@@ -1134,11 +1133,12 @@ window.addEventListener("resize", function(){ if (CD.phase) cdPlace(CD.phase, fa
 /* ---------- Aniversariantes ---------- */
 var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 function bdDate(p, year){ var x = /^(\d{1,2})\/(\d{1,2})$/.exec(p.dia || ""); return x ? new Date(year, +x[2] - 1, +x[1]) : null; }
-/* Lista do período (mês atual ou semana de domingo a sábado), em ordem de data */
+/* Lista do período (mês atual, esta semana ou a semana passada, de domingo a sábado), em ordem de data */
 function anivPeriod(){
   var now = new Date(), y = now.getFullYear(), out = [], title, start, end;
-  if (S.anivPeriodo === "semana"){
-    start = new Date(y, now.getMonth(), now.getDate() - now.getDay()); end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+  if (S.anivPeriodo === "semana" || S.anivPeriodo === "semanaPassada"){
+    var back = S.anivPeriodo === "semanaPassada" ? 7 : 0;
+    start = new Date(y, now.getMonth(), now.getDate() - now.getDay() - back); end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
     title = "Aniversariantes da semana";
   } else {
     start = new Date(y, now.getMonth(), 1); end = new Date(y, now.getMonth() + 1, 0);
@@ -1167,8 +1167,9 @@ function anivSlideHtml(pg){
     '<div class="bd-grid' + (big ? " big" : "") + '" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">';
   pg.items.forEach(function(x, i){
     var dd = dayDiff(x.d), src = mediaUrl(x.p.foto);
-    var when = dd === 0 ? "Hoje!" : dd === 1 ? "Amanhã · " + ddmm(x.d) : S.anivPeriodo === "semana" ? cap(wkLong(x.d)) + " · " + ddmm(x.d) : "Dia " + x.d.getDate() + " · " + wkLong(x.d);
-    html += '<div class="bd-card' + (dd === 0 ? " today" : dd < 0 ? " past" : "") + '" style="animation-delay:' + (i * .06).toFixed(2) + 's">' +
+    var semana = S.anivPeriodo !== "mes", passada = S.anivPeriodo === "semanaPassada";
+    var when = dd === 0 ? "Hoje!" : dd === 1 ? "Amanhã · " + ddmm(x.d) : semana ? cap(wkLong(x.d)) + " · " + ddmm(x.d) : "Dia " + x.d.getDate() + " · " + wkLong(x.d);
+    html += '<div class="bd-card' + (dd === 0 ? " today" : dd < 0 && !passada ? " past" : "") + '" style="animation-delay:' + (i * .06).toFixed(2) + 's">' +
       (src ? '<img class="ph" src="' + esc(src) + '" alt="">' : '<div class="ph">' + initials(x.p.nome) + '</div>') +
       '<div class="tx"><b>' + esc(x.p.nome) + '</b><small>' + esc(when) + '</small></div></div>';
   });
@@ -1738,7 +1739,7 @@ function renderPanes(){
   bindAll("[data-cdantes]", function(b){ b.onclick = function(){ S.contagem.antes = +b.getAttribute("data-cdantes"); saveSettings(); renderPanes(); focusSel('[data-cdantes="' + S.contagem.antes + '"]'); }; });
 
   /* Aniversariantes */
-  $("#anMes").className = S.anivPeriodo === "semana" ? "" : "on"; $("#anSem").className = S.anivPeriodo === "semana" ? "on" : "";
+  $("#anMes").className = S.anivPeriodo === "mes" ? "on" : ""; $("#anSem").className = S.anivPeriodo === "semana" ? "on" : ""; $("#anSemP").className = S.anivPeriodo === "semanaPassada" ? "on" : "";
   var anl = S.aniversariantes.slice().sort(function(a, b){ var x = a.dia.split("/"), y = b.dia.split("/"); return (+x[1] - +y[1]) || (+x[0] - +y[0]); });
   $("#tvAniv").innerHTML = anl.length ? anl.map(function(p){
     return '<button data-f data-rman="' + esc(p.id || p.nome) + '"><span class="tt">' + esc(p.nome) + ' <span class="muted">· ' + esc(p.dia) + '</span></span><span class="x">✕ remover</span></button>';
@@ -1960,6 +1961,7 @@ bindAll("[data-cdfim]", function(b){ b.onclick = function(){ S.contagem.fechar =
 $("#cdTxtSave").onclick = function(){ S.contagem.titulo = $("#cdTxt").value.trim() || "O culto começa em"; saveSettings(); renderPanes(); toast("Texto salvo"); };
 $("#anMes").onclick = function(){ S.anivPeriodo = "mes"; saveSettings(); renderPanes(); mpRestart(); $("#anMes").focus(); };
 $("#anSem").onclick = function(){ S.anivPeriodo = "semana"; saveSettings(); renderPanes(); mpRestart(); $("#anSem").focus(); };
+$("#anSemP").onclick = function(){ S.anivPeriodo = "semanaPassada"; saveSettings(); renderPanes(); mpRestart(); $("#anSemP").focus(); };
 $("#nightOn").onclick = function(){ S.night = true; saveSettings(); renderPanes(); applyNight(); $("#nightOn").focus(); };
 $("#nightOff").onclick = function(){ S.night = false; saveSettings(); renderPanes(); applyNight(); $("#nightOff").focus(); };
 function saveDrive(){
@@ -2038,11 +2040,13 @@ function renderUpdPane(){
   $("#verCur").textContent = "Versão instalada: " + (v || "—");
   $("#updCheck").classList.toggle("hidden", !!UPD);
   $("#updGo").classList.toggle("hidden", !UPD);
+  if (UPD_PANEL){ $("#updCheck").classList.add("hidden"); $("#updGo").classList.add("hidden"); setUpdStatus("No computador, as atualizações ficam no painel de controle (quadro “Atualizações”). Aperte F10 para abrir o painel."); return; }
   if (UPD) setUpdStatus("Nova versão disponível: " + UPD.name + ".");
   else if (!IS_APP) setUpdStatus("As atualizações automáticas funcionam no app da TV.");
 }
+var UPD_PANEL = IS_PC && !!(window.PainelAndroid.updatesInPanel);   /* no computador: atualizações pelo painel de controle */
 function checkUpdate(manual){
-  if (!IS_APP || !window.PainelAndroid.updateRepo){ renderUpdPane(); return Promise.resolve(null); }
+  if (UPD_PANEL || !IS_APP || !window.PainelAndroid.updateRepo){ renderUpdPane(); return Promise.resolve(null); }
   var repo = window.PainelAndroid.updateRepo();
   if (manual) setUpdStatus("Procurando…");
   return fetchJSON("https://api.github.com/repos/" + repo + "/releases/latest").then(function(r){

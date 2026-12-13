@@ -1,4 +1,4 @@
-MyChurch 1.0.8 - pacote completo
+MyChurch 1.0.9 - pacote completo
 ================================
 
 Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
@@ -7,15 +7,29 @@ Esta pasta tem TUDO o que vai no GitHub (repositório RenanC11/mychurch):
   desktop/    programa do Windows (painel de controle + exibição)
   .github/    instruções para o GitHub gerar o APK e o instalador
   settings.gradle, build.gradle, gradle.properties   configuração do app da TV
-  VERSAO      número desta versão (1.0.8). É ele que vira o número do APK,
+  VERSAO      número desta versão (1.0.9). É ele que vira o número do APK,
               do instalador e da versão no GitHub.
 
-O que mudou na versão 1.0.8
+O que mudou na versão 1.0.9
 ---------------------------
+Só no programa do computador (Windows):
+- Painel de controle com o quadro "Atualizações": mostra a versão instalada,
+  tem o botão "Procurar atualização" e, quando sai versão nova, "Atualizar
+  agora" com barra de progresso (aparece também um botão no topo do painel).
+- O painel procura versões novas sozinho ao abrir e a cada 6 horas.
+- A tela de apresentação não mostra mais aviso de atualização (fica limpa).
+
 No programa do computador e no app da TV (APK):
-- Contagem regressiva no layout Mapa: ela não fica mais por cima dos avisos
-  e dos aniversariantes. Esses slides agora deixam uma faixa no topo para o
-  horário (ou a contagem) e começam logo abaixo dela.
+- Layout Mapa: quando aparecem todos os missionários no mapa, ficam só as
+  bolinhas (sem os nomes, que amontoavam). No zoom em cada missionário
+  continua igual: foto no alfinete e cartão com nome e lugar.
+- Aniversariantes: nova opção "Semana passada" (além de "Do mês" e "Da
+  semana"), mostrando quem fez aniversário de domingo a sábado da semana
+  anterior. Na tela aparece o título normal "Aniversariantes da semana";
+  o "semana passada" só aparece na hora de configurar. No celular/painel fica na aba Aniversários; na TV, em
+  Configurações > Aniversariantes.
+
+Na TV a atualização continua aparecendo na própria tela, como antes.
 
 Como atualizar
 --------------
@@ -24,7 +38,7 @@ Como atualizar
 3. Abra a pasta "MyChurch", selecione tudo o que está dentro dela (Ctrl+A)
    e arraste para a página do GitHub.
 4. Espere a lista de arquivos carregar e clique em  Commit changes.
-5. Pronto. Em uns 8 minutos o GitHub publica a versão 1.0.8 com:
+5. Pronto. Em uns 8 minutos o GitHub publica a versão 1.0.9 com:
      mychurch.apk         -> TV
      MyChurch-Setup.exe   -> computador
    A TV e o computador avisam sozinhos e se atualizam.

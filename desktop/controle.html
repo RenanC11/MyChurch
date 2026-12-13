@@ -55,6 +55,13 @@ aside{width:380px;flex:none;overflow:auto;padding:1rem;border-right:1px solid va
 .note{color:var(--muted);font-size:.85rem}
 .mono{font-family:Consolas,monospace;font-size:.78rem;color:var(--muted);word-break:break-all;margin-top:.3rem}
 .foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:.82rem}
+.upd-cur{font-size:1rem;font-weight:500;margin-bottom:.3rem}
+#updCard.new{border-color:var(--accent)}
+#updCard.new .upd-cur{color:var(--accent)}
+.ubar{height:.45rem;background:#2a3441;border-radius:1rem;overflow:hidden;margin-top:.6rem}
+.ubar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#btnUpdTop{display:none}
+#btnUpdTop.on{display:inline-block}
 section.editor{flex:1;min-width:0;display:flex;flex-direction:column;background:#f4f5f7}
 section.editor iframe{flex:1;border:0;width:100%;background:#f4f5f7}
 kbd{border:1px solid #475466;border-radius:.3rem;padding:0 .35rem;font-family:inherit;font-size:.8rem}
@@ -66,6 +73,7 @@ kbd{border:1px solid #475466;border-radius:.3rem;padding:0 .35rem;font-family:in
   <div class="sub">Painel de controle</div>
   <div class="status" id="status"><i></i><span>…</span></div>
   <button id="btnSettingsShow" title="Abre as configurações da tela de exibição">Configurações da exibição</button>
+  <button class="primary" id="btnUpdTop" title="Instalar a versão nova">Atualizar</button>
   <button class="primary" id="btnMain">Exibir</button>
 </header>
 <main>
@@ -92,6 +100,13 @@ kbd{border:1px solid #475466;border-radius:.3rem;padding:0 .35rem;font-family:in
         <div class="qrw"><div class="qr" id="qr"></div><div class="note">Aponte a câmera do celular. Ele precisa estar no mesmo Wi-Fi deste computador.<div class="mono" id="phoneUrl"></div></div></div>
         <div class="acts"><button id="btnPhoneOff">Desligar</button></div>
       </div>
+    </div>
+    <div class="card" id="updCard">
+      <h2>Atualizações</h2>
+      <div class="upd-cur" id="updCur"></div>
+      <div class="note" id="updMsg"></div>
+      <div class="ubar" id="updBar" hidden><i></i></div>
+      <div class="acts"><button id="btnUpdCheck">Procurar atualização</button><button class="primary" id="btnUpdGo" hidden>Atualizar agora</button></div>
     </div>
     <div class="foot"><span id="ver"></span><button class="danger" id="btnQuit">Fechar o MyChurch</button></div>
   </aside>
@@ -146,12 +161,24 @@ function render(s){
     try { var q = qrcode(0, "M"); q.addData(s.phone); q.make(); $("#qr").innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); } catch(e){}
   }
   $("#ver").textContent = "Versão " + s.version;
+  /* atualizações */
+  var u = s.update || {}, st = u.state;
+  $("#updCard").classList.toggle("new", st === "available");
+  $("#updCur").textContent = st === "available" ? "Nova versão " + u.version + " disponível" : "Versão instalada: " + s.version;
+  $("#updMsg").textContent = st === "checking" ? "Procurando…" : st === "none" ? "Você já está na versão mais nova." : st === "available" ? "A atualização leva menos de um minuto e mantém avisos, missionários e fotos. O MyChurch fecha e abre de novo sozinho."
+    : st === "downloading" ? "Baixando a atualização… " + (u.progress || 0) + "%" : st === "installing" ? "Instalando… o MyChurch vai fechar e abrir de novo sozinho." : st === "error" ? u.msg : "O MyChurch procura versões novas sozinho ao abrir e a cada 6 horas.";
+  $("#updBar").hidden = !(st === "downloading" || st === "installing"); $("#updBar i").style.width = (u.progress || 0) + "%";
+  $("#btnUpdCheck").hidden = st === "available" || st === "downloading" || st === "installing"; $("#btnUpdCheck").disabled = st === "checking";
+  $("#btnUpdGo").hidden = st !== "available";
+  $("#btnUpdTop").classList.toggle("on", st === "available"); $("#btnUpdTop").textContent = "Atualizar para " + (u.version || "");
 }
 
 $("#btnMain").onclick = function(){ if (S && S.target) PC.stop(); else PC.showOn(S && S.saved && (S.saved === "janela" || S.displays.some(function(d){ return d.id === S.saved; })) ? S.saved : (S.displays.filter(function(d){ return !d.hasPanel; })[0] || S.displays[0]).id); };
 $("#btnPhoneOn").onclick = function(){ PC.setPhone(true); };
 $("#btnPhoneOff").onclick = function(){ PC.setPhone(false); };
 PC.onEditor(function(u){ $("#editor").src = u; });
+$("#btnUpdCheck").onclick = function(){ PC.checkUpdate(); };
+$("#btnUpdGo").onclick = $("#btnUpdTop").onclick = function(){ PC.installUpdate(); };
 $("#btnIdentify").onclick = function(){ PC.identify(); };
 $("#btnSettingsShow").onclick = function(){ PC.openSettingsOnShow(); };
 $("#tgAuto").onclick = function(){ PC.setAutoShow(!S.autoShow); };

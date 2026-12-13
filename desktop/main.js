@@ -82,7 +82,7 @@ function currentTarget(){
 }
 function state(){
   const auto = pref("autoShow"), many = screen.getAllDisplays().length > 1;
-  return { displays: displaysInfo(), target: currentTarget(), saved: pref("target") || null, autoShow: auto === true || (auto !== false && many), autoStart: autoStart(), phone: phoneUrl(), phoneOn: phoneOn(), version: app.getVersion() };
+  return { displays: displaysInfo(), target: currentTarget(), saved: pref("target") || null, autoShow: auto === true || (auto !== false && many), autoStart: autoStart(), phone: phoneUrl(), phoneOn: phoneOn(), version: app.getVersion(), update: UPD };
 }
 function sendState(){ if (panel && !panel.isDestroyed()) panel.webContents.send("mc:state", state()); }
 function findDisplay(id){ return screen.getAllDisplays().find(d => String(d.id) === String(id)); }
@@ -209,6 +209,8 @@ const bridge = {
   updateRepo(){ return REPO; },
   updateAsset(){ return process.platform === "win32" ? "\\.exe$" : "\\.(AppImage|dmg)$"; },
   installUpdate(url){ if (url && /^https:\/\//.test(url)) downloadUpdate(url); },
+  /* no computador quem cuida das atualizações é o painel de controle */
+  updatesInPanel(){ return true; },
   retryInstall(){ if (updateFile && fs.existsSync(updateFile)){ runInstaller(); return true; } return false; },
   isDesktop(){ return true; },
   autoStart(){ return autoStart(); },
@@ -234,6 +236,8 @@ const control = {
   setAutoShow: on => { pref("autoShow", !!on); sendState(); return true; },
   setAutoStart: on => { bridge.setAutoStart(on); return true; },
   editorUrl: () => "http://127.0.0.1:" + port + "/?k=" + token() + "&embed=1",
+  checkUpdate: () => checkUpdate(true),
+  installUpdate: () => { if (UPD.url) downloadUpdate(UPD.url); return true; },
   setPhone: async on => {
     pref("phoneOn", !!on); const old = port; await startServer(); sendState();
     if (port !== old && panel && !panel.isDestroyed()) panel.webContents.send("mc:editor", control.editorUrl());
@@ -246,38 +250,59 @@ for (const name of Object.keys(control)){
   ipcMain.handle("ctl:" + name, (e, ...args) => control[name](...args));
 }
 
-/* ---------- atualização: baixa o instalador novo do GitHub e instala sozinho ---------- */
+/* ---------- atualizações (pelo painel de controle) ---------- */
+/* estado mostrado no painel: idle | checking | none | available | downloading | installing | error */
+let UPD = { state: "idle", version: null, url: null, progress: 0, msg: "" };
+function setUpd(o){ Object.assign(UPD, o); sendState(); }
+function codeOf(v){ const m = String(v || "").match(/(\d+)\.(\d+)\.(\d+)/); return m ? +m[1] * 10000 + +m[2] * 100 + +m[3] : 0; }
+async function checkUpdate(manual){
+  if (UPD.state === "downloading" || UPD.state === "installing") return UPD;
+  setUpd({ state: "checking", msg: "" });
+  try {
+    const r = await net.fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { "User-Agent": "MyChurch", "Accept": "application/vnd.github+json" } });
+    if (!r.ok) throw new Error("GitHub respondeu " + r.status);
+    const rel = await r.json(), tag = String(rel.tag_name || "");
+    const asset = (rel.assets || []).find(a => new RegExp(bridge.updateAsset(), "i").test(a.name));
+    if (codeOf(tag) > versionCode() && asset) setUpd({ state: "available", version: tag.replace(/^v/i, ""), url: asset.browser_download_url });
+    else setUpd({ state: "none", version: null, url: null });
+  } catch (e) {
+    setUpd({ state: manual ? "error" : "idle", msg: "Não consegui verificar agora. Confira a internet e tente de novo." });
+  }
+  return UPD;
+}
+function updErr(m){ downloading = false; setUpd({ state: "error", msg: "Não foi possível atualizar (" + m + "). Tente de novo em alguns minutos." }); }
+/* baixa o instalador novo e instala sozinho */
 function downloadUpdate(url){
   if (downloading) return;
-  if (process.platform !== "win32"){ js("window.painelUpdateError && window.painelUpdateError('atualização automática só no Windows')"); return; }
-  downloading = true;
+  if (process.platform !== "win32"){ updErr("atualização automática só no Windows"); return; }
+  downloading = true; setUpd({ state: "downloading", progress: 0, msg: "" });
   const dest = path.join(app.getPath("temp"), "MyChurch-Setup-atualizacao.exe"), tmp = dest + ".part";
   const req = net.request({ url, redirect: "follow" });
   req.setHeader("User-Agent", "MyChurch");
   req.on("response", res => {
-    if (res.statusCode !== 200){ downloading = false; js("window.painelUpdateError && window.painelUpdateError('o servidor respondeu " + res.statusCode + "')"); return; }
+    if (res.statusCode !== 200){ updErr("o servidor respondeu " + res.statusCode); return; }
     const total = +res.headers["content-length"] || 0, out = fs.createWriteStream(tmp); let done = 0, last = -1;
     res.on("data", c => {
       out.write(c); done += c.length;
-      if (total){ const p = Math.floor(done * 100 / total); if (p !== last){ last = p; js("window.painelUpdateProgress && window.painelUpdateProgress(" + p + ")"); } }
+      if (total){ const p = Math.floor(done * 100 / total); if (p !== last){ last = p; UPD.progress = p; if (p % 2 === 0) sendState(); } }
     });
     res.on("end", () => out.end(() => {
       downloading = false;
-      if (done < 1000000){ js("window.painelUpdateError && window.painelUpdateError('arquivo baixado incompleto')"); return; }
+      if (done < 1000000){ updErr("arquivo baixado incompleto"); return; }
       try { fs.renameSync(tmp, dest); } catch (e) { fs.copyFileSync(tmp, dest); }
       updateFile = dest; runInstaller();
     }));
-    res.on("error", () => { downloading = false; js("window.painelUpdateError && window.painelUpdateError('download interrompido')"); });
+    res.on("error", () => updErr("download interrompido"));
   });
-  req.on("error", err => { downloading = false; js("window.painelUpdateError && window.painelUpdateError(" + JSON.stringify(String(err.message || err)) + ")"); });
+  req.on("error", err => updErr(String(err.message || err)));
   req.end();
 }
 function runInstaller(){
-  js("window.painelUpdateReady && window.painelUpdateReady()");
+  setUpd({ state: "installing", progress: 100 });
   /* /S = instala sem perguntas; --force-run = abre o MyChurch de novo ao terminar */
   setTimeout(() => {
     try { spawn(updateFile, ["/S", "--force-run"], { detached: true, stdio: "ignore" }).unref(); app.quit(); }
-    catch (e) { js("window.painelUpdateError && window.painelUpdateError('não consegui abrir o instalador')"); }
+    catch (e) { updErr("não consegui abrir o instalador"); }
   }, 1500);
 }
 
@@ -308,5 +333,8 @@ app.whenReady().then(async () => {
     sendState();
   }));
   powerMonitor.on("resume", () => js("window.painelResume && window.painelResume()"));
+  /* procura atualização sozinho: logo depois de abrir e a cada 6 horas */
+  setTimeout(() => checkUpdate(false), 15000);
+  setInterval(() => checkUpdate(false), 6 * 3600 * 1000);
 });
 app.on("window-all-closed", () => app.quit());
