@@ -1133,12 +1133,16 @@ window.addEventListener("resize", function(){ if (CD.phase) cdPlace(CD.phase, fa
 /* ---------- Aniversariantes ---------- */
 var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 function bdDate(p, year){ var x = /^(\d{1,2})\/(\d{1,2})$/.exec(p.dia || ""); return x ? new Date(year, +x[2] - 1, +x[1]) : null; }
-/* Lista do período (mês atual, esta semana ou a semana passada, de domingo a sábado), em ordem de data */
+/* Lista do período (mês atual; esta semana de domingo a sábado; semana passada de segunda até o último domingo), em ordem de data */
 function anivPeriod(){
   var now = new Date(), y = now.getFullYear(), out = [], title, start, end;
   if (S.anivPeriodo === "semana" || S.anivPeriodo === "semanaPassada"){
-    var back = S.anivPeriodo === "semanaPassada" ? 7 : 0;
-    start = new Date(y, now.getMonth(), now.getDate() - now.getDay() - back); end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    if (S.anivPeriodo === "semanaPassada"){
+      /* Semana passada: de segunda até o domingo mais recente (hoje, se hoje for domingo), contando do domingo para trás */
+      end = new Date(y, now.getMonth(), now.getDate() - now.getDay()); start = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 6);
+    } else {
+      start = new Date(y, now.getMonth(), now.getDate() - now.getDay()); end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+    }
     title = "Aniversariantes da semana";
   } else {
     start = new Date(y, now.getMonth(), 1); end = new Date(y, now.getMonth() + 1, 0);
